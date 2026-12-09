@@ -14,9 +14,8 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
         nombre={actor.displayName}
         enlaces={[
           { href: "/admin", texto: "Hoy" },
-          { href: "/admin/jornadas", texto: "Jornadas" },
+          { href: "/admin/registros", texto: "Registros" },
           { href: "/admin/personal", texto: "Personal" },
-          { href: "/admin/turnos", texto: "Turnos" },
         ]}
       />
       <main>{children}</main>

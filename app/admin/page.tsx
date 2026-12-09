@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/components/api";
-import { Kpis, TablaTramos, TablaTurnos, type RespuestaReporte } from "@/components/reporte";
+import { Kpis, TablaRegistros, type RespuestaReporte } from "@/components/reporte";
 import { fechaClaveLima, fechaLima, horaLima, formatoDuracion, segundosDesde } from "@/lib/domain/time";
 
 export default function PanelHoy() {
@@ -10,7 +10,9 @@ export default function PanelHoy() {
   const hoy = fechaClaveLima(new Date());
 
   const cargar = useCallback(() => {
-    api<RespuestaReporte>(`/api/admin/reporte?desde=${hoy}&hasta=${hoy}`).then(setDatos).catch((e) => setError(e.message));
+    api<RespuestaReporte>(`/api/admin/reporte?desde=${hoy}&hasta=${hoy}`)
+      .then((d) => { setDatos(d); setError(null); })
+      .catch((e) => setError(e.message));
   }, [hoy]);
   useEffect(() => {
     cargar();
@@ -38,21 +40,17 @@ export default function PanelHoy() {
             ) : (
               <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "0.4rem" }}>
                 {datos.presentes.map((p) => (
-                  <li key={p.tramoId} style={{ display: "flex", justifyContent: "space-between", gap: "1rem", borderBottom: "1px solid var(--linea)", paddingBottom: "0.4rem" }}>
-                    <span><span className="estado dentro">{p.nombre}</span></span>
-                    <span className="mono etiqueta">desde {fechaLima(p.desde) !== fechaLima(new Date()) ? `${fechaLima(p.desde)} ` : ""}{horaLima(p.desde)} · {formatoDuracion(segundosDesde(p.desde))}</span>
+                  <li key={p.tramoId} style={{ display: "flex", justifyContent: "space-between", gap: "1rem", flexWrap: "wrap", borderBottom: "1px solid var(--linea)", paddingBottom: "0.4rem" }}>
+                    <span className="estado dentro">{p.nombre}</span>
+                    <span className="mono etiqueta">entró {fechaLima(p.desde) !== fechaLima(new Date()) ? `${fechaLima(p.desde)} ` : ""}{horaLima(p.desde)} · lleva {formatoDuracion(segundosDesde(p.desde))}</span>
                   </li>
                 ))}
               </ul>
             )}
           </section>
           <section className="pila" style={{ gap: "0.5rem" }}>
-            <h2>Turnos del día</h2>
-            <TablaTurnos r={datos.reporte} />
-          </section>
-          <section className="pila" style={{ gap: "0.5rem" }}>
-            <h2>Tramos del día</h2>
-            <TablaTramos r={datos.reporte} onCambio={cargar} />
+            <h2>Marcas de hoy</h2>
+            <TablaRegistros r={datos.reporte} onCambio={cargar} conFecha={false} />
           </section>
         </>
       )}

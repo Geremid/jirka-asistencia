@@ -1,6 +1,6 @@
 import "server-only";
 import ExcelJS from "exceljs";
-import { ETIQUETA_PUNTUALIDAD, type Reporte } from "@/lib/domain/report";
+import type { Reporte } from "@/lib/domain/report";
 import { aParedLima, claveADisplay, fechaHoraLima } from "@/lib/domain/time";
 
 const ROJO = "FFC11F31";
@@ -25,10 +25,11 @@ function hoja(libro: ExcelJS.Workbook, nombre: string, columnas: { header: strin
 }
 
 /**
- * Libro con cuatro hojas. Nombres, usuarios y motivos se escriben como texto
- * (tipo string de ExcelJS), así un valor que empieza con "=" nunca se evalúa.
+ * Libro con tres hojas (Resumen, Registros, Marcas) y los filtros usados.
+ * Nombres, usuarios y motivos se escriben como texto (tipo string de ExcelJS),
+ * así un valor que empieza con "=" nunca se evalúa.
  */
-export async function libroAsistencia(r: Reporte): Promise<Buffer> {
+export async function libroAsistencia(r: Reporte, trabajador?: string): Promise<Buffer> {
   const libro = new ExcelJS.Workbook();
   libro.creator = "Jirka Asistencia";
   libro.created = new Date();
@@ -36,74 +37,51 @@ export async function libroAsistencia(r: Reporte): Promise<Buffer> {
   const res = hoja(libro, "Resumen", [
     { header: "Trabajador", key: "nombre", width: 28 },
     { header: "Usuario", key: "usuario", width: 16 },
-    { header: "Turnos con entrada", key: "turnos", width: 18 },
-    { header: "Turnos con tardanza", key: "tarde", width: 19 },
-    { header: "Minutos tarde", key: "min", width: 14 },
-    { header: "Tramos pendientes", key: "pend", width: 17 },
-    { header: "Horas cerradas", key: "horas", width: 15, fmt: FMT_DURACION },
+    { header: "Días trabajados", key: "dias", width: 15 },
+    { header: "Registros", key: "tramos", width: 11 },
+    { header: "Salidas pendientes", key: "pend", width: 18 },
+    { header: "Horas trabajadas", key: "horas", width: 16, fmt: FMT_DURACION },
   ]);
   for (const x of r.resumen) {
-    res.addRow({ nombre: x.nombre, usuario: x.usuario, turnos: x.turnosConEntrada, tarde: x.turnosTarde, min: x.minutosTarde, pend: x.tramosPendientes, horas: celdaDuracion(x.segundosCerrados) });
+    res.addRow({ nombre: x.nombre, usuario: x.usuario, dias: x.dias, tramos: x.tramos, pend: x.tramosPendientes, horas: celdaDuracion(x.segundosCerrados) });
   }
 
-  const tur = hoja(libro, "Turnos", [
-    { header: "Fecha operativa", key: "fecha", width: 15, fmt: FMT_FECHA },
-    { header: "Trabajador", key: "nombre", width: 28 },
-    { header: "Usuario", key: "usuario", width: 16 },
-    { header: "Inicio", key: "inicio", width: 17, fmt: FMT_FECHA_HORA },
-    { header: "Fin", key: "fin", width: 17, fmt: FMT_FECHA_HORA },
-    { header: "Tolerancia (min)", key: "tol", width: 15 },
-    { header: "Primera entrada", key: "primera", width: 17, fmt: FMT_FECHA_HORA },
-    { header: "Puntualidad", key: "punt", width: 14 },
-    { header: "Minutos tarde", key: "min", width: 13 },
-    { header: "Horas cerradas", key: "horas", width: 15, fmt: FMT_DURACION },
-    { header: "Tramos pendientes", key: "pend", width: 17 },
-  ]);
-  for (const t of r.turnos) {
-    tur.addRow({ fecha: celdaDia(t.fechaOperativa), nombre: t.nombre, usuario: t.usuario, inicio: celdaFecha(t.inicio), fin: celdaFecha(t.fin), tol: t.tolerancia, primera: celdaFecha(t.primeraEntrada), punt: ETIQUETA_PUNTUALIDAD[t.puntualidad], min: t.minutosTarde, horas: celdaDuracion(t.segundosCerrados), pend: t.tramosPendientes });
-  }
-
-  const tra = hoja(libro, "Tramos", [
-    { header: "Fecha operativa", key: "fecha", width: 15, fmt: FMT_FECHA },
+  const reg = hoja(libro, "Registros", [
+    { header: "Fecha", key: "fecha", width: 12, fmt: FMT_FECHA },
     { header: "Trabajador", key: "nombre", width: 28 },
     { header: "Usuario", key: "usuario", width: 16 },
     { header: "Entrada", key: "entrada", width: 17, fmt: FMT_FECHA_HORA },
     { header: "Salida", key: "salida", width: 17, fmt: FMT_FECHA_HORA },
     { header: "Duración", key: "dur", width: 11, fmt: FMT_DURACION },
-    { header: "Estado", key: "estado", width: 11 },
-    { header: "Puntualidad del turno", key: "punt", width: 20 },
-    { header: "Incidencia", key: "inc", width: 26 },
-    { header: "Regularizado por", key: "autor", width: 24 },
+    { header: "Estado", key: "estado", width: 18 },
+    { header: "Cerrado por admin", key: "autor", width: 24 },
     { header: "Motivo", key: "motivo", width: 36 },
-    { header: "Registro administrativo", key: "reg", width: 21, fmt: FMT_FECHA_HORA },
-    { header: "ID tramo", key: "id", width: 38 },
+    { header: "Cierre registrado", key: "regEn", width: 18, fmt: FMT_FECHA_HORA },
   ]);
   for (const t of r.tramos) {
-    tra.addRow({ fecha: celdaDia(t.fechaOperativa), nombre: t.nombre, usuario: t.usuario, entrada: celdaFecha(t.entrada), salida: celdaFecha(t.salida), dur: t.salida ? celdaDuracion(t.segundos) : null, estado: t.estado === "abierto" ? "Pendiente" : "Cerrado", punt: ETIQUETA_PUNTUALIDAD[t.puntualidad], inc: t.incidencia ?? "", autor: t.regularizacion?.autor ?? "", motivo: t.regularizacion?.motivo ?? "", reg: celdaFecha(t.regularizacion?.registradaEn ?? null), id: t.id });
+    reg.addRow({ fecha: celdaDia(t.fecha), nombre: t.nombre, usuario: t.usuario, entrada: celdaFecha(t.entrada), salida: celdaFecha(t.salida), dur: t.salida ? celdaDuracion(t.segundos) : null, estado: t.estado === "abierto" ? "Salida pendiente" : "Cerrado", autor: t.regularizacion?.autor ?? "", motivo: t.regularizacion?.motivo ?? "", regEn: celdaFecha(t.regularizacion?.registradaEn ?? null) });
   }
 
   const mar = hoja(libro, "Marcas", [
-    { header: "Fecha operativa", key: "fecha", width: 15, fmt: FMT_FECHA },
+    { header: "Fecha", key: "fecha", width: 12, fmt: FMT_FECHA },
     { header: "Trabajador", key: "nombre", width: 28 },
     { header: "Usuario", key: "usuario", width: 16 },
     { header: "Tipo", key: "tipo", width: 10 },
     { header: "Hora oficial", key: "hora", width: 17, fmt: FMT_FECHA_HORA },
-    { header: "Distancia (m)", key: "dist", width: 13, fmt: "0.0" },
-    { header: "ID intento", key: "intento", width: 38 },
-    { header: "ID tramo", key: "tramo", width: 38 },
+    { header: "Distancia al local (m)", key: "dist", width: 20, fmt: "0.0" },
   ]);
   for (const m of r.marcas) {
-    mar.addRow({ fecha: celdaDia(m.fechaOperativa), nombre: m.nombre, usuario: m.usuario, tipo: m.tipo === "entrada" ? "Entrada" : "Salida", hora: celdaFecha(m.hora), dist: m.distanciaM, intento: m.intentoId, tramo: m.tramoId });
+    mar.addRow({ fecha: celdaDia(m.fecha), nombre: m.nombre, usuario: m.usuario, tipo: m.tipo === "entrada" ? "Entrada" : "Salida", hora: celdaFecha(m.hora), dist: m.distanciaM });
   }
 
+  const estado = { todos: "Todos", abierto: "Salida pendiente", cerrado: "Cerrado" }[r.filtros.estado];
   const info = libro.addWorksheet("Filtros");
   info.addRows([
     ["Generado (hora de Lima)", fechaHoraLima(r.generadoEn)],
-    ["Desde (fecha operativa)", claveADisplay(r.filtros.desde)],
-    ["Hasta (fecha operativa)", claveADisplay(r.filtros.hasta)],
-    ["Estado del tramo", r.filtros.estado],
-    ["Puntualidad", r.filtros.puntualidad],
-    ["Trabajador", r.filtros.staffId ?? "Todos"],
+    ["Desde", claveADisplay(r.filtros.desde)],
+    ["Hasta", claveADisplay(r.filtros.hasta)],
+    ["Trabajador", trabajador ?? "Todos"],
+    ["Estado", estado],
   ]);
   info.getColumn(1).width = 26;
   info.getColumn(2).width = 40;

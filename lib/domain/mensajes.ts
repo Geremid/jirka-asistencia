@@ -5,7 +5,7 @@ export const MSG = {
   marcaOk: (accion: "entrada" | "salida", iso: string) =>
     `${accion === "entrada" ? "Entrada" : "Salida"} registrada a las ${horaLima(iso)}`,
   fueraRadio: (m: number) =>
-    `Estás a ${Math.round(m)} m del local. El límite es 300 m. Acércate y vuelve a intentar`,
+    `Estás a ${(Math.round(m * 10) / 10).toLocaleString("es-PE")} m del local. El límite es 300 m. Acércate y vuelve a intentar`,
   sinUbicacion: "No pudimos obtener tu ubicación. Activa el permiso e inténtalo otra vez",
   verificando: "Estamos verificando si tu marca se registró",
   noConfirmada: "No pudimos confirmar tu marca. Revisa tu conexión y vuelve a intentar.",

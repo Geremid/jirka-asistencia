@@ -74,3 +74,13 @@ Están en la lista del piloto (`ASISTENCIA_LOGIC.md` §6) y no se pueden cubrir 
 ## Dependencias
 
 `npm audit` reporta avisos transitivos de `exceljs` (`unzipper`, `uuid`: solo afectan lectura/ZIP, aquí solo se escribe) y de `next` (`postcss` de compilación). Revisar al actualizar versiones.
+
+## Publicar en Cloudflare Workers
+
+1. `npx.cmd wrangler login` (una vez; en PowerShell usa `npx.cmd`).
+2. `npm run cf:deploy` — compila sin secretos (`scripts/cf-build.mjs` deja solo las `NEXT_PUBLIC_*`) y publica.
+3. Secretos en Cloudflare (una vez, o al rotarlos):
+   - `npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY`
+   - `npx wrangler secret put APP_ORIGIN` → `https://jirka-asistencia.jirka-asistencia.workers.dev`
+
+Prueba local con el motor de Workers: `npm run cf:preview` (usa `.dev.vars`, excluido de git).

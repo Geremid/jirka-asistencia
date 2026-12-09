@@ -1,5 +1,5 @@
 import "server-only";
-import ExcelJS from "exceljs";
+import type ExcelJS from "exceljs";
 import type { Reporte } from "@/lib/domain/report";
 import { aParedLima, claveADisplay, fechaHoraLima } from "@/lib/domain/time";
 
@@ -30,7 +30,15 @@ function hoja(libro: ExcelJS.Workbook, nombre: string, columnas: { header: strin
  * así un valor que empieza con "=" nunca se evalúa.
  */
 export async function libroAsistencia(r: Reporte, trabajador?: string): Promise<Buffer> {
-  const libro = new ExcelJS.Workbook();
+  // En Cloudflare Workers `process.umask` no existe y una dependencia de exceljs lo llama al cargar.
+  // Se define antes de importar exceljs (import dinámico) para que funcione igual en Node y en Workers.
+  try {
+    process.umask();
+  } catch {
+    (process as unknown as { umask: () => number }).umask = () => 0o022;
+  }
+  const { default: Excel } = await import("exceljs");
+  const libro = new Excel.Workbook();
   libro.creator = "Jirka Asistencia";
   libro.created = new Date();
 

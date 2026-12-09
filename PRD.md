@@ -52,7 +52,7 @@ Usar español peruano, reloj de 24 horas y fecha dd/mm/aaaa. Diseñar primero pa
 Mensajes clave:
 
 - Marca correcta: “Entrada registrada a las 18:12”. La hora proviene del servidor.
-- Fuera del radio: “Estás a {distancia} m del local. El límite es 300 m. Acércate y vuelve a intentar”.
+- Fuera del radio: “Estás a {distancia} m del local. El límite es 100 m. Acércate y vuelve a intentar”.
 - Sin ubicación: “No pudimos obtener tu ubicación. Activa el permiso e inténtalo otra vez”.
 - Respuesta incierta: “Estamos verificando si tu marca se registró”. Consultar el intento antes de volver a enviarlo.
 

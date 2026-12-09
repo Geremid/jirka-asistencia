@@ -14,7 +14,7 @@ Next.js (App Router) + TypeScript + Supabase. Documentos maestros: [`PRD.md`](PR
    ```bash
    npm ci
    npm run crear-admin -- admin.jirka "Administración Jirka"
-   npm run configurar-local -- <latitud> <longitud>   # centro del radio de 300 m
+   npm run configurar-local -- <latitud> <longitud>   # centro del radio de 100 m
    npm run sembrar-ensayo                             # opcional: datos ficticios
    npm run dev
    ```

@@ -51,7 +51,7 @@ create table public.receipts (
   period_id uuid not null,
   kind text not null check (kind in ('in','out')),
   marked_at timestamptz not null,
-  distance_m double precision not null check (distance_m between 0 and 300),
+  distance_m double precision not null check (distance_m between 0 and 100),
   primary key (staff_id,request_id),
   unique (period_id,kind),
   foreign key (staff_id,period_id) references public.periods(staff_id,id)
@@ -98,7 +98,7 @@ begin
   select center into origin from public.venue where id=1;
   if origin is null then raise exception 'VENUE_UNSET'; end if;
   meters := extensions.st_distance(origin,extensions.st_setsrid(extensions.st_makepoint(p_lon,p_lat),4326)::extensions.geography);
-  if meters > 300 then raise exception 'OUTSIDE_RADIUS' using detail=round(meters::numeric,2)::text; end if;
+  if meters > 100 then raise exception 'OUTSIDE_RADIUS' using detail=round(meters::numeric,2)::text; end if;
   official := clock_timestamp();
   select p.id into active_period from public.periods p where p.staff_id=p_actor and p.exited_at is null;
   if p_kind='in' then

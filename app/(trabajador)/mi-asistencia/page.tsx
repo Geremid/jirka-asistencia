@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ErrorApi } from "@/components/api";
 import { MSG } from "@/lib/domain/mensajes";
+import { mensajeAlAzar } from "@/lib/domain/motivacion";
 import { fechaLima, horaLima } from "@/lib/domain/time";
 
 type Accion = "entrada" | "salida";
@@ -33,6 +34,8 @@ export default function MiAsistencia() {
   const [reintento, setReintento] = useState<{ requestId: string; accion: Accion } | null>(null);
   const desfase = useRef(0);
   const [ahora, setAhora] = useState<Date | null>(null);
+  const [motivacion, setMotivacion] = useState<string | null>(null);
+  useEffect(() => setMotivacion(mensajeAlAzar()), []);
 
   const cargar = useCallback(async () => {
     const e = await api<Estado>("/api/mi-asistencia");
@@ -148,7 +151,7 @@ export default function MiAsistencia() {
 
   return (
     <div className="pila estrecho" style={{ margin: "0 auto" }}>
-      <section className="tarjeta">
+      <section className="tarjeta saludo">
         <p className="etiqueta" style={{ margin: 0 }}>Hola,</p>
         <h1>{estado.nombre}</h1>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "end", gap: "1rem", flexWrap: "wrap" }}>
@@ -173,27 +176,22 @@ export default function MiAsistencia() {
 
       <section className="tarjeta pila" style={{ gap: "0.6rem" }}>
         <div>
-          <div className="etiqueta">Turno de hoy</div>
-          {estado.turnosHoy.length === 0 ? (
-            <b>Sin turno programado</b>
-          ) : (
-            estado.turnosHoy.map((t) => (
-              <div key={t.id}>
-                <b className="mono">{horaLima(t.inicio)} – {horaLima(t.fin)}</b>
-                {fechaLima(t.fin) !== fechaLima(t.inicio) && <span className="chip azul" style={{ marginLeft: 6 }}>termina {fechaLima(t.fin)}</span>}
-                {t.tolerancia > 0 && <span className="etiqueta"> · tolerancia {t.tolerancia} min</span>}
-              </div>
-            ))
-          )}
-        </div>
-        <div>
           <div className="etiqueta">Última marca</div>
           <b>{estado.ultimaMarca ? `${estado.ultimaMarca.accion === "entrada" ? "Entrada" : "Salida"} · ${fechaLima(estado.ultimaMarca.hora)} ${horaLima(estado.ultimaMarca.hora)}` : "Aún no tienes marcas"}</b>
         </div>
-        {estado.tramoAbierto && !estado.tramoAbierto.conTurno && <p className="aviso warn" style={{ margin: 0 }}>Tu entrada no coincidió con un turno programado. El administrador lo verá como incidencia.</p>}
       </section>
+      {motivacion && (
+        <div className="kenji-msg">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/kenji-saludo.png" alt="" aria-hidden width={400} height={281} decoding="async" draggable={false} />
+          <p className="kenji-burbuja" aria-live="polite">
+            <small>KENJI</small>
+            {motivacion}
+          </p>
+        </div>
+      )}
       <p className="etiqueta" style={{ textAlign: "center" }}>
-        La ubicación se pide solo al marcar. Debes estar a 300 m o menos del local.
+        La ubicación se pide solo al marcar. Debes estar a 100 m o menos del local.
       </p>
     </div>
   );

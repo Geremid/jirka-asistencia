@@ -4,412 +4,142 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jirka Asistencia demo</title>
-<meta name="claude:search" content="Demo de la vista del trabajador de una app de asistencia para un restaurante nikkei: inicia sesión, toca Marcar entrada o Marcar salida dentro de un radio de 300 m y revisa tu historial de horas. Diseño para celular en rojo, negro y blanco cálido, con un simulador de hora, distancia y fallas de red para probar. Parecido a un reloj marcador o control de asistencia por geolocalización.">
+<meta name="claude:search" content="Maqueta de la pantalla de ingreso de una app de asistencia para el personal de un restaurante nikkei: logo, usuario, contraseña y botón Ingresar. Diseño para celular en rojo, negro y blanco cálido. Parecido a un login de reloj marcador o control de asistencia.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday tool for kitchen and floor staff: calm, quick, one thing to do
    IDEA the restaurant's time clock, now in the worker's pocket
-   PICTURE the big Marcar button with the live official clock above it
+   PICTURE the Jirka logo over a single white card with two fields and a red button
    COLOUR warm white #FAF7F0 ground, black header, Jirka red #C11F31 for the action, blue #8FADBF and brown #964C33 as support
-   TYPE Bahnschrift / Barlow Condensed for figures and titles + Barlow text (DIN-like, per brand manual)
-   LAYOUT one centred phone column up to 480px; on a laptop the same column, simulator as a bottom drawer */
-:root{color-scheme:light;--bg:#faf7f0;--ink:#1c1a17;--rojo:#c11f31;--rojo2:#9a1827;--negro:#0b0b0b;--azul:#8fadbf;--azul2:#4d6f84;--marron:#964c33;--linea:#e2d9c8;--crema2:#f1ebdf;--gris:#6b645a;--ok:#2f6b3a;--okb:#e6f0e3;--wb:#fbeee0;--eb:#f9e3e5;--ib:#eaf1f5}
+   TYPE Bahnschrift / Barlow Condensed for titles + Barlow text (DIN-like, per brand manual)
+   LAYOUT one centred phone column up to 420px */
+:root{color-scheme:light;--bg:#faf7f0;--ink:#1c1a17;--rojo:#c11f31;--rojo2:#9a1827;--negro:#0b0b0b;--azul:#8fadbf;--azul2:#4d6f84;--marron:#964c33;--linea:#e2d9c8;--crema2:#f1ebdf;--gris:#6b645a;--ok:#2f6b3a;--okb:#e6f0e3;--eb:#f9e3e5;--ib:#eaf1f5}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;min-height:100%}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 "Bahnschrift","Barlow",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
-h1,h2,h3{font-family:"Bahnschrift","Barlow Condensed","Barlow",sans-serif;line-height:1.05;margin:0 0 .4rem}
-button,input,select{font:inherit}
-.cab{background:var(--negro);color:#fff;position:sticky;top:0;z-index:5}
-.cab-in{max-width:480px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px}
-.cab img{height:32px}
-.cab b{letter-spacing:.22em;font-size:1.05rem}
-.cab small{display:block;font-size:.62rem;letter-spacing:.28em;color:var(--azul)}
-.cab nav{margin-left:auto;display:flex;gap:2px}
-.cab nav a,.cab nav button{color:#f3efe6;text-decoration:none;background:none;border:0;padding:8px 10px;border-radius:99px;font-size:.9rem;cursor:pointer;min-height:40px;display:inline-flex;align-items:center}
-.cab nav a[aria-current=page]{background:var(--rojo);color:#fff}
-@media(max-width:420px){.cab small{display:none}.cab b{letter-spacing:.12em}.cab nav a,.cab nav button{padding:8px 8px;font-size:.86rem}}
-.cab nav a{white-space:nowrap}
-.franja{height:4px;background:linear-gradient(90deg,var(--rojo) 0 60%,var(--marron) 60% 80%,var(--azul) 80%)}
-main{max-width:480px;margin:0 auto;padding:16px;display:grid;gap:14px}
-.card{background:#fff;border:1px solid var(--linea);border-radius:16px;padding:14px}
-.et{color:var(--gris);font-size:.88rem}
-.reloj{font:700 clamp(2.8rem,14vw,3.6rem)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.01em}
-.btn{border:0;border-radius:12px;padding:11px 16px;min-height:46px;cursor:pointer;background:var(--rojo);color:#fff;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Bahnschrift","Barlow",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Bahnschrift","Barlow Condensed","Barlow",sans-serif;line-height:1.05;margin:0}
+button,input{font:inherit}
+.pantalla{min-height:100svh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(circle at 85% 8%,rgb(143 173 191/.28),transparent 42%),radial-gradient(circle at 8% 92%,rgb(193 31 49/.12),transparent 46%)}
+.col{width:100%;max-width:420px;display:grid;gap:14px}
+.card{background:#fff;border:1px solid var(--linea);border-radius:18px;padding:22px;display:grid;gap:14px;box-shadow:0 10px 30px rgb(28 26 23/.06)}
+.logo{width:190px;margin:0 auto;display:block}
+.titulo{text-align:center;font-size:1.15rem;letter-spacing:.3em}
+.franja{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--rojo) 0 60%,var(--marron) 60% 80%,var(--azul) 80%)}
+.nota{font-size:.88rem;color:var(--gris);margin:0}
+label{display:grid;gap:5px;font-size:.92rem;font-weight:500}
+input{font-size:16px;color:var(--ink);padding:12px 13px;border:1px solid #cfc4b0;border-radius:11px;background:#fff;width:100%}
+input[aria-invalid=true]{border-color:var(--rojo)}
+.clave{position:relative}
+.clave input{padding-right:84px}
+.ver{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--azul2);font-size:.86rem;font-weight:600;padding:8px 10px;border-radius:8px;cursor:pointer}
+.btn{border:0;border-radius:12px;padding:12px 16px;min-height:50px;cursor:pointer;background:var(--rojo);color:#fff;font-weight:600;font-size:1.05rem;width:100%}
 .btn:hover{background:var(--rojo2)}
 .btn:disabled{opacity:.6;cursor:progress}
 .btn.sec{background:#fff;color:var(--ink);border:1px solid #cfc4b0}
 .btn.sec:hover{background:var(--crema2)}
-.btn.ch{min-height:36px;padding:6px 11px;font-size:.86rem;border-radius:9px}
-button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid rgb(193 31 49/.4);outline-offset:2px}
-.accion{width:100%;min-height:140px;border-radius:24px;font:700 1.85rem/1.1 "Barlow Condensed",sans-serif;flex-direction:column;box-shadow:0 12px 26px rgb(193 31 49/.3)}
-.accion small{font:400 .9rem "Barlow",sans-serif;opacity:.92}
-.accion.salida{background:var(--negro);box-shadow:0 12px 26px rgb(0 0 0/.25)}
-.accion.salida:hover{background:#262421}
+button:focus-visible,input:focus-visible{outline:3px solid rgb(193 31 49/.4);outline-offset:2px}
 .aviso{border-radius:12px;padding:11px 13px;border:1px solid;margin:0}
-.aviso.ok{background:var(--okb);border-color:#b9d3b3;color:var(--ok)}
 .aviso.err{background:var(--eb);border-color:#e8b4ba;color:var(--rojo2)}
-.aviso.warn{background:var(--wb);border-color:#e9c9a6;color:var(--marron)}
-.aviso.info{background:var(--ib);border-color:#c4d6e1;color:var(--azul2)}
-.aviso b{display:block;font:700 1.25rem/1.2 "Barlow Condensed",sans-serif}
-.estado{display:inline-flex;align-items:center;gap:6px;font-size:.84rem;font-weight:600;padding:4px 11px;border-radius:99px;white-space:nowrap}
-.estado::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
-.dentro{background:var(--okb);color:var(--ok)}
-.fuera{background:var(--crema2);color:var(--gris)}
-.chip{display:inline-block;font-size:.78rem;padding:2px 8px;border-radius:99px;background:var(--crema2);white-space:nowrap}
-.chip.pend{background:var(--wb);color:var(--marron)}
-.chip.azul{background:#e5eef3;color:var(--azul2)}
-.dato{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;align-items:baseline}
-.dato dt{color:var(--gris);font-size:.88rem}
-.dato dd{margin:0;font-weight:600;text-align:right}
-.h{font-variant-numeric:tabular-nums;white-space:nowrap}
-label{display:grid;gap:5px;font-size:.9rem;color:var(--gris)}
-input,select{font-size:16px;color:var(--ink);padding:11px 12px;border:1px solid #cfc4b0;border-radius:11px;background:#fff;width:100%}
-input[type=checkbox]{width:20px;height:20px;padding:0;accent-color:var(--rojo);flex:none}
-input[type=range]{padding:0;border:0;accent-color:var(--rojo)}
-.chk{display:flex;gap:9px;align-items:center;color:var(--ink);font-size:.93rem}
-.login{min-height:calc(100svh - 84px);display:grid;place-items:center;padding:20px 16px;background:radial-gradient(circle at 85% 8%,rgb(143 173 191/.28),transparent 42%),radial-gradient(circle at 8% 92%,rgb(193 31 49/.12),transparent 46%)}
-.login .card{width:100%;max-width:420px;display:grid;gap:12px;padding:22px}
-.login img{width:190px;margin:0 auto;display:block}
-.login h1{text-align:center;font-size:1.15rem;letter-spacing:.3em;margin:0}
-.cuentas{display:flex;flex-wrap:wrap;gap:6px}
-.cuentas button{border:1px solid var(--linea);background:var(--bg);border-radius:99px;padding:5px 10px;font-size:.84rem;cursor:pointer;min-height:34px}
-.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.kpi{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:10px}
-.kpi span{display:block;color:var(--gris);font-size:.76rem;line-height:1.2}
-.kpi b{font:700 1.35rem/1.15 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
-.dia{background:#fff;border:1px solid var(--linea);border-radius:14px;overflow:hidden}
-.dia h3{font-size:1rem;padding:9px 12px;background:var(--crema2);margin:0;display:flex;justify-content:space-between;gap:8px}
-.tramo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 12px;border-top:1px solid var(--linea)}
-.tramo .hs{font:600 1.15rem "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
-.pag{display:flex;justify-content:center;align-items:center;gap:10px}
-.simbtn{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:20;background:#151412;color:#fff;border:0;border-radius:99px;padding:10px 16px;min-height:46px;display:flex;align-items:center;gap:8px;box-shadow:0 8px 22px rgb(0 0 0/.3);cursor:pointer;font-weight:600;white-space:nowrap}
-.simbtn i{font-style:normal;font-variant-numeric:tabular-nums;color:var(--azul);font-weight:500}
-.sim{position:fixed;inset:auto 0 0 0;z-index:30;background:#151412;color:#eee;border-radius:20px 20px 0 0;padding:16px max(16px,calc(50% - 300px)) 20px;max-height:82svh;overflow:auto;display:none;box-shadow:0 -10px 30px rgb(0 0 0/.35)}
-.sim.open{display:grid;gap:14px}
-.sim h2{font-size:1.2rem;color:#fff;margin:0}
-.sim .g{display:grid;gap:7px}
-.sim .t{font-weight:600;font-size:.9rem;color:#fff}
-.sim .chk{color:#e8e2d6}
-.sim .btn.sec{background:#26241f;color:#fff;border-color:#3b3830}
-.sim .btn.sec:hover{background:#34312a}
-.sim .nota{color:#b6ae9f}
-.fila{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.log{font:13px/1.45 ui-monospace,Consolas,monospace;background:#0b0b0a;border-radius:12px;padding:10px;max-height:140px;overflow:auto}
-.log div{overflow-wrap:anywhere}
-.log .e{color:#ff9aa5}.log .o{color:#a9d9a0}.log .w{color:#f4c58f}
-.nota{font-size:.86rem;color:var(--gris);margin:0}
-@media(prefers-reduced-motion:no-preference){.accion:not(:disabled):active{transform:scale(.98)}.flash{animation:fl .7s ease-out}@keyframes fl{from{box-shadow:0 0 0 7px rgb(47 107 58/.3)}to{box-shadow:0 0 0 0 transparent}}}
+.aviso.ok{background:var(--okb);border-color:#b9d3b3;color:var(--ok)}
+.ensayo{background:var(--ib);border:1px dashed #b5cad7;border-radius:14px;padding:12px 14px;display:grid;gap:6px;font-size:.9rem;color:var(--azul2)}
+.ensayo b{color:var(--ink)}
+.ensayo table{border-collapse:collapse;width:100%}
+.ensayo td{padding:3px 0;color:var(--ink)}
+.ensayo td:last-child{text-align:right;color:var(--gris);font-size:.84rem}
+code{font:600 .92rem ui-monospace,Consolas,monospace}
+.hola{text-align:center}
+.hola h2{font-size:1.6rem;margin-bottom:4px}
 </style>
 </head>
 <body>
 <div id="app"></div>
-
-<button class="simbtn" id="simBtn" aria-expanded="false" aria-controls="sim">Simulador · <i id="simMini">--</i></button>
-<section class="sim" id="sim" aria-label="Simulador de pruebas">
-  <div class="fila" style="justify-content:space-between"><h2>Simulador de pruebas</h2><button class="btn sec ch" id="simClose">Cerrar</button></div>
-  <p class="nota">No forma parte de la app. Reemplaza el GPS y el reloj del servidor para probar sin ir al local. Datos ficticios, guardados solo en este navegador.</p>
-  <div class="g">
-    <span class="t">Hora oficial del servidor (Lima): <span id="simHora" class="h">--</span></span>
-    <div class="fila">
-      <button class="btn sec ch" data-t="1">+1 min</button><button class="btn sec ch" data-t="15">+15 min</button>
-      <button class="btn sec ch" data-t="60">+1 h</button><button class="btn sec ch" data-t="240">+4 h</button>
-      <button class="btn sec ch" data-t="1440">+1 día</button>
-    </div>
-  </div>
-  <div class="g">
-    <label for="dist" class="t">Distancia del celular al local: <span id="distTxt">--</span></label>
-    <input type="range" id="dist" min="0" max="800" step="0.1" value="45">
-    <div class="fila">
-      <button class="btn sec ch" data-d="45">45 m</button><button class="btn sec ch" data-d="299.9">299,9 m</button>
-      <button class="btn sec ch" data-d="300">300 m</button><button class="btn sec ch" data-d="300.1">300,1 m</button>
-      <button class="btn sec ch" data-d="620">620 m</button>
-    </div>
-  </div>
-  <div class="g">
-    <span class="t">Fallas</span>
-    <label class="chk"><input type="checkbox" id="fPermiso"> Permiso de ubicación denegado</label>
-    <label class="chk"><input type="checkbox" id="fSinRed"> Sin internet (la marca no llega)</label>
-    <label class="chk"><input type="checkbox" id="fPerdida"> Se registra, pero se pierde la respuesta</label>
-    <label class="chk"><input type="checkbox" id="fVenue"> Local sin ubicación configurada</label>
-  </div>
-  <div class="g">
-    <span class="t">Respuestas del servidor</span>
-    <div class="log" id="log" aria-live="polite"></div>
-  </div>
-  <div class="fila"><button class="btn sec ch" id="reset">Reiniciar datos de ensayo</button></div>
-</section>
-
 <script>
-{
-const OFF = -5 * 3600e3, MIN = 60e3, H = 3600e3, KEY = "jirka-demo-v1";
-const pad = n => String(n).padStart(2, "0");
-const W = t => new Date(t + OFF);
-const hora = t => { const d = W(t); return pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()); };
-const horaS = t => hora(t) + ":" + pad(W(t).getUTCSeconds());
-const fecha = t => { const d = W(t); return pad(d.getUTCDate()) + "/" + pad(d.getUTCMonth() + 1) + "/" + d.getUTCFullYear(); };
-const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
-const diaSem = t => DIAS[W(t).getUTCDay()];
-const clave = t => { const d = W(t); return d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate()); };
-const L = s => Date.parse(s + ":00Z") - OFF;
-const dur = s => { const m = Math.floor(Math.max(0, s) / 60); return Math.floor(m / 60) + " h " + pad(m % 60) + " min"; };
-const durC = s => { const m = Math.floor(Math.max(0, s) / 60); return Math.floor(m / 60) + "h " + pad(m % 60) + "m"; };
-const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const uuid = () => crypto.randomUUID ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx".replace(/x/g, () => (Math.random() * 16 | 0).toString(16));
-const metros = m => (Math.round(m * 10) / 10).toLocaleString("es-PE") + " m";
-const $ = id => document.getElementById(id);
-const CLAVE_DEMO = "jirka2026";
+/* Maqueta, parte 1: solo la pantalla de ingreso.
+   La app real valida usuario y contraseña en el servidor (Supabase Auth).
+   Aquí las cuentas de ensayo viven en esta página, sin servidor. */
+const CLAVE = "jirka2026";
+const CUENTAS = [
+  { usuario: "ana.quispe", nombre: "Ana Quispe", activo: true },
+  { usuario: "luis.ramos", nombre: "Luis Ramos", activo: true },
+  { usuario: "rosa.huaman", nombre: "Rosa Huamán", activo: true },
+  { usuario: "marta.flores", nombre: "Marta Flores", activo: false },
+];
+const estado = { sesion: null, error: null, enviando: false, ver: false, usuario: "" };
+const app = document.getElementById("app");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-/* ---------- Datos de ensayo y servidor simulado (espejo de mark_attendance) ---------- */
-function semilla() {
-  const db = { offset: L("2026-12-08T17:52") - Date.now(), venue: true, seq: 1, periods: [], receipts: [], shifts: [], sesion: null,
-    staff: [
-      { id: "ana", username: "ana.quispe", name: "Ana Quispe", role: "employee", active: true },
-      { id: "luis", username: "luis.ramos", name: "Luis Ramos", role: "employee", active: true },
-      { id: "rosa", username: "rosa.huaman", name: "Rosa Huamán", role: "employee", active: true },
-      { id: "marta", username: "marta.flores", name: "Marta Flores", role: "employee", active: false },
-      { id: "adm", username: "admin.jirka", name: "Administración Jirka", role: "admin", active: true }] };
-  const sh = (staff, a, b, g) => { const s = { id: "S" + db.seq++, staff_id: staff, starts_at: L(a), ends_at: L(b), grace_minutes: g }; db.shifts.push(s); return s; };
-  const tramo = (staff, s, a, b, dist) => {
-    const p = { id: "P" + db.seq++, staff_id: staff, shift_id: s ? s.id : null, entered_at: L(a), exited_at: b ? L(b) : null, close_source: b ? "mark" : null };
-    db.periods.push(p);
-    db.receipts.push({ staff_id: staff, request_id: uuid(), period_id: p.id, kind: "in", marked_at: p.entered_at, distance_m: dist });
-    if (b) db.receipts.push({ staff_id: staff, request_id: uuid(), period_id: p.id, kind: "out", marked_at: p.exited_at, distance_m: dist + 12.4 });
-  };
-  // Días anteriores: turno nocturno con pausa, una tardanza, una salida olvidada.
-  for (const [d, d2] of [["2026-12-05", "2026-12-06"], ["2026-12-06", "2026-12-07"]]) {
-    const a = sh("ana", d + "T18:00", d2 + "T02:00", 5); tramo("ana", a, d + "T17:57", d + "T22:01", 36.1); tramo("ana", a, d + "T22:31", d2 + "T02:02", 41.8);
+function vIngreso() {
+  const e = estado;
+  return `<main class="pantalla"><div class="col">
+    <form class="card" id="f" novalidate>
+      <img class="logo" src="logo-jirka.png" alt="Jirka Restaurant Nikkei">
+      <h1 class="titulo">ASISTENCIA</h1>
+      <div class="franja"></div>
+      <p class="nota" style="text-align:center">Ingresa con el usuario que te dio Jirka.</p>
+      <label>Usuario
+        <input id="u" value="${esc(e.usuario)}" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ej. ana.quispe" ${e.error ? 'aria-invalid="true"' : ""}>
+      </label>
+      <label>Contraseña
+        <span class="clave"><input id="p" type="${e.ver ? "text" : "password"}" autocomplete="current-password" ${e.error ? 'aria-invalid="true"' : ""}>
+        <button type="button" class="ver" id="ver" aria-pressed="${e.ver}">${e.ver ? "Ocultar" : "Mostrar"}</button></span>
+      </label>
+      ${e.error ? `<p class="aviso err" role="alert">${esc(e.error)}</p>` : ""}
+      <button class="btn" ${e.enviando ? "disabled" : ""}>${e.enviando ? "Ingresando…" : "Ingresar"}</button>
+      <p class="nota" style="text-align:center">¿Olvidaste tu contraseña? Pídele una nueva al administrador.</p>
+    </form>
+    <aside class="ensayo" aria-label="Cuentas de ensayo">
+      <div><b>Solo para esta maqueta.</b> Contraseña de todas: <code>${CLAVE}</code></div>
+      <table>${CUENTAS.map(c => `<tr><td><code>${c.usuario}</code></td><td>${c.activo ? c.nombre : "de baja, no entra"}</td></tr>`).join("")}</table>
+    </aside>
+  </div></main>`;
+}
+
+function vDentro() {
+  const c = estado.sesion;
+  return `<main class="pantalla"><div class="col"><div class="card hola">
+    <img class="logo" src="logo-jirka.png" alt="Jirka Restaurant Nikkei">
+    <div class="franja"></div>
+    <p class="aviso ok" role="status">Ingresaste correctamente.</p>
+    <div><h2>Hola, ${esc(c.nombre.split(" ")[0])}</h2><p class="nota">Usuario <code>${esc(c.usuario)}</code></p></div>
+    <p class="nota">Aquí irá la pantalla <b>Mi jornada</b> con el botón de marcar. La armamos en la siguiente parte.</p>
+    <button class="btn sec" id="salir">Salir</button>
+  </div></div></main>`;
+}
+
+function pintar(foco) {
+  app.innerHTML = estado.sesion ? vDentro() : vIngreso();
+  const f = document.getElementById("f");
+  if (f) {
+    f.onsubmit = ingresar;
+    document.getElementById("ver").onclick = () => {
+      estado.usuario = document.getElementById("u").value;
+      const p = document.getElementById("p").value;
+      estado.ver = !estado.ver; pintar(); document.getElementById("p").value = p; document.getElementById("p").focus();
+    };
+    if (foco) document.getElementById(foco)?.focus();
   }
-  tramo("ana", sh("ana", "2026-12-07T18:00", "2026-12-08T02:00", 5), "2026-12-07T18:09", "2026-12-08T02:03", 38.2);
-  tramo("luis", sh("luis", "2026-12-07T18:00", "2026-12-08T02:00", 5), "2026-12-07T18:02", null, 61.5);
-  tramo("rosa", sh("rosa", "2026-12-07T12:00", "2026-12-07T15:30", 0), "2026-12-07T11:58", "2026-12-07T15:34", 22);
-  // Hoy y mañana
-  sh("ana", "2026-12-08T18:00", "2026-12-09T02:00", 5);
-  sh("luis", "2026-12-08T18:00", "2026-12-09T02:00", 5);
-  tramo("rosa", sh("rosa", "2026-12-08T12:00", "2026-12-08T15:30", 0), "2026-12-08T12:04", "2026-12-08T15:31", 30.6);
-  sh("rosa", "2026-12-08T18:30", "2026-12-08T22:30", 0);
-  sh("ana", "2026-12-09T18:00", "2026-12-10T02:00", 5);
-  return db;
-}
-let db;
-try { db = JSON.parse(localStorage.getItem(KEY)) || semilla(); } catch { db = semilla(); }
-const guardar = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {} };
-const ahora = () => Date.now() + db.offset;
-
-class Err extends Error { constructor(c, d) { super(c); this.code = c; this.detail = d; } }
-const STATUS = { FORBIDDEN: 403, KEY_CONFLICT: 409, ALREADY_IN: 409, NO_OPEN_PERIOD: 409, OUTSIDE_RADIUS: 422, VENUE_UNSET: 503 };
-function rpcMark(actor, kind, req, dist) {
-  const w = db.staff.find(s => s.id === actor);
-  if (!w || !w.active || w.role !== "employee") throw new Err("FORBIDDEN");
-  const prior = db.receipts.find(r => r.staff_id === actor && r.request_id === req);
-  if (prior) { if (prior.kind !== kind) throw new Err("KEY_CONFLICT"); return prior; }
-  if (!db.venue) throw new Err("VENUE_UNSET");
-  if (dist > 300) throw new Err("OUTSIDE_RADIUS", Math.round(dist * 100) / 100); // 300 m exactos se aceptan
-  const t = ahora();
-  let p = db.periods.find(x => x.staff_id === actor && x.exited_at == null);
-  if (kind === "in") {
-    if (p) throw new Err("ALREADY_IN");
-    const el = db.shifts.filter(s => s.staff_id === actor && t >= s.starts_at - 2 * H && t < s.ends_at);
-    p = { id: "P" + db.seq++, staff_id: actor, shift_id: el.length === 1 ? el[0].id : null, entered_at: t, exited_at: null, close_source: null };
-    db.periods.push(p);
-  } else {
-    if (!p) throw new Err("NO_OPEN_PERIOD");
-    p.exited_at = t; p.close_source = "mark";
-  }
-  const r = { staff_id: actor, request_id: req, period_id: p.id, kind, marked_at: t, distance_m: dist };
-  db.receipts.push(r); guardar();
-  return r;
+  const s = document.getElementById("salir");
+  if (s) s.onclick = () => { estado.sesion = null; estado.usuario = ""; estado.error = null; pintar("u"); };
 }
 
-/* ---------- "API" con los mismos códigos de la app real ---------- */
-const logs = [];
-function log(txt, cls = "") { logs.unshift({ t: hora(ahora()), txt, cls }); logs.length = Math.min(logs.length, 40); $("log").innerHTML = logs.map(l => `<div class="${l.cls}">[${l.t}] ${esc(l.txt)}</div>`).join(""); }
-function apiMarca(b) {
-  if ($("fSinRed").checked) { log("POST /api/marcas → sin conexión", "e"); throw { red: true }; }
-  try {
-    const r = rpcMark(db.sesion, b.accion === "entrada" ? "in" : "out", b.requestId, b.distancia);
-    if ($("fPerdida").checked) { log("POST /api/marcas → 200 registrado, respuesta perdida", "w"); throw { red: true }; }
-    log(`POST /api/marcas → 200 ${b.accion} · ${metros(r.distance_m)}`, "o");
-    return r;
-  } catch (e) {
-    if (e instanceof Err) { log(`POST /api/marcas → ${STATUS[e.code]} ${e.code}`, "e"); throw { code: e.code, detail: e.detail }; }
-    throw e;
-  }
-}
-function apiIntento(id) {
-  if ($("fSinRed").checked) { log("GET /api/mis-marcas/intentos → sin conexión", "e"); throw { red: true }; }
-  const r = db.receipts.find(x => x.staff_id === db.sesion && x.request_id === id);
-  log(`GET /api/mis-marcas/intentos/${id.slice(0, 8)}… → ${r ? 200 : 404}`, r ? "o" : "w");
-  if (!r) throw { status: 404 };
-  return r;
-}
-
-/* ---------- Estado de pantalla ---------- */
-const ui = { aviso: null, fase: "listo", reintento: null, pagina: 1, loginErr: null };
-const ruta = () => (location.hash || "#mi-asistencia").slice(1);
-
-const okTxt = r => ({ tipo: "ok", titulo: `${r.kind === "in" ? "Entrada" : "Salida"} registrada a las ${hora(r.marked_at)}`, texto: `Hora oficial del servidor · a ${metros(r.distance_m)} del local` });
-function verificar(intento) {
-  try { const r = apiIntento(intento.requestId); ui.reintento = null; ui.aviso = okTxt(r); }
-  catch (e) {
-    ui.reintento = intento;
-    ui.aviso = e.status === 404
-      ? { tipo: "warn", texto: "Tu marca no llegó al servidor. Revisa tu conexión y vuelve a intentar." }
-      : { tipo: "warn", texto: "Estamos verificando si tu marca se registró. Sin conexión por ahora: toca el botón para volver a verificar." };
-  }
-}
-function marcar() {
-  const abierto = db.periods.find(p => p.staff_id === db.sesion && !p.exited_at);
-  const intento = ui.reintento ?? { requestId: uuid(), accion: abierto ? "salida" : "entrada" };
-  ui.fase = "ubicando"; ui.aviso = null; render();
+function ingresar(ev) {
+  ev.preventDefault();
+  const u = document.getElementById("u").value.trim().toLowerCase();
+  const p = document.getElementById("p").value;
+  estado.usuario = u;
+  if (!u || !p) { estado.error = "Escribe tu usuario y tu contraseña."; pintar(u ? "p" : "u"); return; }
+  estado.enviando = true; estado.error = null; pintar();
   setTimeout(() => {
-    if ($("fPermiso").checked) { ui.fase = "listo"; ui.aviso = { tipo: "err", texto: "No pudimos obtener tu ubicación. Activa el permiso e inténtalo otra vez" }; log("Navegador: permiso de ubicación denegado", "w"); render(); return; }
-    ui.fase = "enviando"; render();
-    setTimeout(() => {
-      try { const r = apiMarca({ ...intento, distancia: Number($("dist").value) }); ui.reintento = null; ui.aviso = okTxt(r); ui.fase = "listo"; render(); }
-      catch (e) {
-        if (e.red) {
-          ui.fase = "verificando"; ui.aviso = { tipo: "info", texto: "Estamos verificando si tu marca se registró" }; render();
-          setTimeout(() => { verificar(intento); ui.fase = "listo"; render(); }, 900);
-          return;
-        }
-        ui.reintento = null;
-        ui.aviso = e.code === "OUTSIDE_RADIUS" ? { tipo: "err", texto: `Estás a ${metros(e.detail)} del local. El límite es 300 m. Acércate y vuelve a intentar` }
-          : e.code === "VENUE_UNSET" ? { tipo: "err", texto: "El local aún no tiene ubicación configurada. Avisa al administrador. No se registró la marca." }
-          : e.code === "ALREADY_IN" ? { tipo: "warn", texto: "Ya tenías una entrada abierta. Actualizamos tu estado." }
-          : e.code === "NO_OPEN_PERIOD" ? { tipo: "warn", texto: "No tenías una entrada abierta. Actualizamos tu estado." }
-          : { tipo: "err", texto: "Tu cuenta no puede marcar asistencia." };
-        ui.fase = "listo"; render();
-      }
-    }, 500);
+    estado.enviando = false;
+    const c = CUENTAS.find(x => x.usuario === u);
+    // Igual que la app real: un solo mensaje, sin decir si falló el usuario o la contraseña.
+    if (!c || p !== CLAVE || !c.activo) { estado.error = "Usuario o contraseña incorrectos."; pintar("p"); return; }
+    estado.sesion = c; estado.ver = false; pintar();
   }, 500);
 }
 
-/* ---------- Vistas ---------- */
-function cabecera(r) {
-  return `<header class="cab"><div class="cab-in"><img src="pez-jirka.png" alt=""><span><b>JIRKA</b><small>ASISTENCIA</small></span>
-    <nav aria-label="Principal"><a href="#mi-asistencia" ${r !== "mi-historial" ? 'aria-current="page"' : ""}>Mi jornada</a><a href="#mi-historial" ${r === "mi-historial" ? 'aria-current="page"' : ""}>Historial</a><button id="salir">Salir</button></nav></div><div class="franja"></div></header>`;
-}
-function vLogin() {
-  const emp = db.staff.filter(s => s.role === "employee");
-  return `<div class="login"><form class="card" id="fLogin">
-    <img src="logo-jirka.png" alt="Jirka Restaurant Nikkei"><h1>ASISTENCIA</h1>
-    <p class="nota" style="text-align:center">Ingresa con el usuario que te asignó Jirka.</p>
-    <label>Usuario<input id="lUser" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
-    <label>Contraseña<input id="lPass" type="password" autocomplete="current-password" required></label>
-    ${ui.loginErr ? `<p class="aviso err" role="alert">${esc(ui.loginErr)}</p>` : ""}
-    <button class="btn">Ingresar</button>
-    <div><p class="nota">Cuentas de ensayo (contraseña <b>${CLAVE_DEMO}</b>). Toca una para rellenar:</p>
-    <div class="cuentas" style="margin-top:6px">${emp.map(s => `<button type="button" data-u="${esc(s.username)}">${esc(s.username)}${s.active ? "" : " · de baja"}</button>`).join("")}</div></div>
-  </form></div>`;
-}
-function vJornada(w) {
-  const t = ahora();
-  const abierto = db.periods.find(p => p.staff_id === w.id && !p.exited_at);
-  const accion = ui.reintento?.accion ?? (abierto ? "salida" : "entrada");
-  const ocup = ui.fase !== "listo";
-  const txt = ui.fase === "ubicando" ? "Obteniendo ubicación…" : ui.fase === "enviando" ? "Registrando…" : ui.fase === "verificando" ? "Verificando…" : ui.reintento ? `Reintentar ${accion}` : `Marcar ${accion}`;
-  const ult = db.receipts.filter(r => r.staff_id === w.id && r.marked_at <= t).sort((a, b) => b.marked_at - a.marked_at)[0];
-  const finHoy = L(clave(t) + "T00:00") + 24 * H;
-  const turnos = db.shifts.filter(s => s.staff_id === w.id && s.ends_at > t && s.starts_at < finHoy).sort((a, b) => a.starts_at - b.starts_at);
-  const proximo = turnos.length ? null : db.shifts.filter(s => s.staff_id === w.id && s.starts_at >= finHoy).sort((a, b) => a.starts_at - b.starts_at)[0];
-  const a = ui.aviso;
-  return `<main>
-    <section class="card">
-      <div class="fila" style="justify-content:space-between"><div><div class="et">Hola,</div><h2 style="font-size:1.6rem;margin:0">${esc(w.name)}</h2></div>
-      <span class="estado ${abierto ? "dentro" : "fuera"}">${abierto ? "En jornada" : "Fuera de jornada"}</span></div>
-      <div style="margin-top:10px"><div class="reloj" id="reloj">${hora(t)}</div><div class="et">${diaSem(t)} ${fecha(t)} · hora oficial de Lima</div></div>
-      ${abierto ? `<p class="et" style="margin:.5rem 0 0">Entraste a las <b class="h">${hora(abierto.entered_at)}</b>${clave(abierto.entered_at) !== clave(t) ? ` del ${fecha(abierto.entered_at).slice(0, 5)}` : ""} · llevas <b class="h" id="llevas">${dur((t - abierto.entered_at) / 1000)}</b></p>` : ""}
-    </section>
-    <button class="btn accion ${accion}" id="marcar" ${ocup ? "disabled" : ""} aria-live="polite">${txt}${ocup ? "" : `<small>${accion === "entrada" ? "Registra tu llegada" : "Registra tu salida"}</small>`}</button>
-    ${a ? `<div class="aviso ${a.tipo} flash" role="${a.tipo === "err" ? "alert" : "status"}">${a.titulo ? `<b>${esc(a.titulo)}</b>` : ""}${esc(a.texto)}</div>` : ""}
-    <section class="card"><dl class="dato" style="margin:0">
-      <dt>Turno de hoy</dt><dd>${turnos.length ? turnos.map(s => `<div class="h">${hora(s.starts_at)} – ${hora(s.ends_at)}${fecha(s.ends_at) !== fecha(s.starts_at) ? ` <span class="chip azul">+1 día</span>` : ""}</div>`).join("") : "Sin turno programado"}</dd>
-      ${turnos[0]?.grace_minutes ? `<dt>Tolerancia</dt><dd>${turnos[0].grace_minutes} min</dd>` : ""}
-      ${proximo ? `<dt>Próximo turno</dt><dd class="h">${diaSem(proximo.starts_at)} ${fecha(proximo.starts_at).slice(0, 5)} · ${hora(proximo.starts_at)}</dd>` : ""}
-      <dt>Última marca</dt><dd>${ult ? `${ult.kind === "in" ? "Entrada" : "Salida"} · <span class="h">${fecha(ult.marked_at).slice(0, 5)} ${hora(ult.marked_at)}</span>` : "Aún no tienes marcas"}</dd>
-    </dl>
-    ${abierto && !abierto.shift_id ? `<p class="aviso warn" style="margin-top:10px">Tu entrada no coincidió con un turno programado. El administrador lo verá como incidencia.</p>` : ""}
-    ${abierto && t - abierto.entered_at > 14 * H ? `<p class="aviso warn" style="margin-top:10px">Tienes una entrada abierta desde el ${fecha(abierto.entered_at)}. Si olvidaste marcar la salida, avisa al administrador para que la regularice.</p>` : ""}
-    </section>
-    <p class="nota" style="text-align:center">La ubicación se pide solo al marcar y no se guarda. Debes estar a 300 m o menos del local.</p>
-  </main>`;
-}
-function vHistorial(w) {
-  const t = ahora();
-  const ps = db.periods.filter(p => p.staff_id === w.id && p.entered_at <= t).sort((a, b) => b.entered_at - a.entered_at);
-  const fo = p => { const s = db.shifts.find(x => x.id === p.shift_id); return s ? s.starts_at : p.entered_at; };
-  const seg7 = ps.filter(p => p.exited_at && fo(p) >= t - 7 * 24 * H).reduce((a, p) => a + (p.exited_at - p.entered_at) / 1000, 0);
-  const pend = ps.filter(p => !p.exited_at).length;
-  const POR = 8, pags = Math.max(1, Math.ceil(ps.length / POR)); ui.pagina = Math.min(ui.pagina, pags);
-  const vis = ps.slice((ui.pagina - 1) * POR, ui.pagina * POR);
-  const grupos = [];
-  for (const p of vis) { const k = clave(fo(p)); let g = grupos.find(x => x.k === k); if (!g) grupos.push(g = { k, t: fo(p), ps: [] }); g.ps.push(p); }
-  return `<main>
-    <h1 style="font-size:1.8rem">Mi historial</h1>
-    <div class="kpis"><div class="kpi"><span>Horas cerradas, 7 días</span><b>${durC(seg7)}</b></div><div class="kpi"><span>Tramos registrados</span><b>${ps.length}</b></div><div class="kpi"><span>Salidas pendientes</span><b>${pend}</b></div></div>
-    ${grupos.length ? grupos.map(g => {
-      const tot = g.ps.reduce((a, p) => a + (p.exited_at ? (p.exited_at - p.entered_at) / 1000 : 0), 0);
-      return `<section class="dia"><h3><span>${diaSem(g.t)} ${fecha(g.t)}</span><span class="h et">${dur(tot)}</span></h3>${g.ps.slice().reverse().map(p => `<div class="tramo">
-        <span class="hs">${hora(p.entered_at)} → ${p.exited_at ? hora(p.exited_at) + (clave(p.exited_at) !== clave(p.entered_at) ? "<small class='et'> +1</small>" : "") : "…"}</span>
-        <span class="h">${p.exited_at ? dur((p.exited_at - p.entered_at) / 1000) : '<span class="chip pend">Salida pendiente</span>'}</span>
-        ${p.close_source === "admin" || !p.shift_id ? `<span style="grid-column:1/-1">${p.close_source === "admin" ? '<span class="chip azul">Regularizado por administración</span> ' : ""}${p.shift_id ? "" : '<span class="chip">Sin turno</span>'}</span>` : ""}</div>`).join("")}</section>`;
-    }).join("") : '<p class="card et" style="text-align:center">Aún no tienes registros.</p>'}
-    ${pags > 1 ? `<div class="pag"><button class="btn sec ch" id="prev" ${ui.pagina <= 1 ? "disabled" : ""}>Anterior</button><span class="et">Página ${ui.pagina} de ${pags}</span><button class="btn sec ch" id="next" ${ui.pagina >= pags ? "disabled" : ""}>Siguiente</button></div>` : ""}
-    <p class="nota" style="text-align:center">Solo ves tus propios registros. Las horas cuentan cuando el tramo tiene salida.</p>
-  </main>`;
-}
-
-function render() {
-  const w = db.staff.find(s => s.id === db.sesion && s.active);
-  const r = ruta();
-  $("app").innerHTML = w ? cabecera(r) + (r === "mi-historial" ? vHistorial(w) : vJornada(w)) : vLogin();
-  pintarSim();
-}
-function pintarSim() {
-  const t = ahora(), d = Number($("dist").value);
-  $("simMini").textContent = `${fecha(t).slice(0, 5)} ${hora(t)} · ${metros(d)}`;
-  $("simHora").textContent = `${diaSem(t)} ${fecha(t)} ${horaS(t)}`;
-  $("distTxt").textContent = metros(d) + (d > 300 ? " · fuera del radio" : " · dentro del radio");
-  $("fVenue").checked = !db.venue;
-}
-
-/* ---------- Eventos ---------- */
-document.addEventListener("submit", e => {
-  e.preventDefault();
-  if (e.target.id !== "fLogin") return;
-  const u = $("lUser").value.trim().toLowerCase(), pw = $("lPass").value;
-  const s = db.staff.find(x => x.username === u);
-  if (!s || pw !== CLAVE_DEMO || !s.active || s.role !== "employee") { ui.loginErr = "Usuario o contraseña incorrectos."; log("POST /api/sesion → 401", "e"); }
-  else { db.sesion = s.id; ui.loginErr = null; ui.aviso = null; ui.reintento = null; guardar(); log(`POST /api/sesion → 200 ${u}`, "o"); history.replaceState(null, "", "#mi-asistencia"); }
-  render();
-});
-document.addEventListener("click", e => {
-  const el = e.target.closest("button"); if (!el) return;
-  if (el.dataset.u) { $("lUser").value = el.dataset.u; $("lPass").value = CLAVE_DEMO; return; }
-  if (el.id === "marcar") return marcar();
-  if (el.id === "salir") { db.sesion = null; ui.aviso = null; ui.reintento = null; guardar(); log("DELETE /api/sesion → 200"); return render(); }
-  if (el.id === "prev") { ui.pagina--; return render(); }
-  if (el.id === "next") { ui.pagina++; return render(); }
-  if (el.id === "simBtn" || el.id === "simClose") { const o = !$("sim").classList.contains("open"); $("sim").classList.toggle("open", o); $("simBtn").setAttribute("aria-expanded", o); $("simBtn").style.display = o ? "none" : ""; return; }
-  if (el.dataset.t) { db.offset += Number(el.dataset.t) * MIN; guardar(); log(`Reloj del servidor → ${fecha(ahora())} ${hora(ahora())}`); return render(); }
-  if (el.dataset.d) { $("dist").value = el.dataset.d; return pintarSim(); }
-  if (el.id === "reset") { const ses = db.sesion; db = semilla(); db.sesion = ses; guardar(); ui.aviso = null; ui.reintento = null; ui.pagina = 1; log("Datos de ensayo reiniciados"); return render(); }
-});
-$("dist").addEventListener("input", pintarSim);
-$("fVenue").addEventListener("change", e => { db.venue = !e.target.checked; guardar(); });
-window.addEventListener("hashchange", () => { ui.pagina = 1; render(); });
-setInterval(() => {
-  const t = ahora();
-  if ($("reloj")) $("reloj").textContent = hora(t);
-  const ab = db.periods.find(p => p.staff_id === db.sesion && !p.exited_at);
-  if (ab && $("llevas")) $("llevas").textContent = dur((t - ab.entered_at) / 1000);
-  if ($("sim").classList.contains("open")) $("simHora").textContent = `${diaSem(t)} ${fecha(t)} ${horaS(t)}`;
-  else $("simMini").textContent = `${fecha(t).slice(0, 5)} ${hora(t)} · ${metros(Number($("dist").value))}`;
-}, 1000);
-log("Servidor simulado listo.");
-render();
-}
+pintar("u");
 </script>
 </body>
 </html>

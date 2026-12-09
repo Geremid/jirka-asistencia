@@ -1,4 +1,4 @@
-// Registra la ubicación exacta del restaurante (centro del radio de 300 m).
+// Registra la ubicación exacta del restaurante (centro del radio de 100 m).
 // Uso: npm run configurar-local -- <latitud> <longitud>
 // Mientras venue.center sea nulo, la base rechaza todas las marcas (VENUE_UNSET).
 import { servicio } from "./_cliente.mjs";

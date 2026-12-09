@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
   const desde = (pagina - 1) * POR_PAGINA;
   const { data, count, error: e } = await sb
     .from("periods")
-    .select(`${COLS_PERIODO},shift:shift_id(starts_at)`, { count: "exact" })
+    .select(COLS_PERIODO, { count: "exact" })
     .eq("staff_id", actor.id)
     .order("entered_at", { ascending: false })
     .range(desde, desde + POR_PAGINA - 1);
@@ -30,13 +30,12 @@ export async function GET(req: NextRequest) {
     pendientes: abiertos?.length ?? 0,
     tramos: (data ?? []).map((p: any) => ({
       id: p.id,
-      fechaOperativa: fechaClaveLima(p.shift?.starts_at ?? p.entered_at),
+      fechaOperativa: fechaClaveLima(p.entered_at),
       entrada: p.entered_at,
       salida: p.exited_at,
       segundos: p.exited_at ? segundosEntre(p.entered_at, p.exited_at) : 0,
       estado: p.exited_at ? "cerrado" : "abierto",
       regularizado: p.close_source === "admin",
-      conTurno: !!p.shift_id,
     })),
   });
 }

@@ -12,8 +12,8 @@ export async function GET(req: NextRequest) {
   const filtros = leerFiltros(req.nextUrl.searchParams);
   if (!filtros) return fail(400, "DATOS_INVALIDOS", "Filtros inválidos.");
   try {
-    const { reporte } = await reporteFiltrado(filtros);
-    const buffer = await libroAsistencia(reporte);
+    const { reporte, staff } = await reporteFiltrado(filtros);
+    const buffer = await libroAsistencia(reporte, filtros.staffId ? staff.find((s) => s.id === filtros.staffId)?.display_name : undefined);
     const nombre = `jirka-asistencia_${filtros.desde}_${filtros.hasta}.xlsx`;
     return new Response(new Uint8Array(buffer), {
       headers: {

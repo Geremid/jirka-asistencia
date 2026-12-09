@@ -155,3 +155,8 @@ dialog::backdrop { background: rgb(0 0 0 / 0.45); }
 .tarjeta.saludo .etiqueta:first-child { color: var(--marron, #964c33); font-weight: 600; }
 .tarjeta.saludo .reloj { color: #2f4f63; }
 .tarjeta.saludo .estado.fuera { background: #e5eef3; color: #4d6f84; }
+
+/* Pestañas dentro de una página (no confundir con la navegación de la cabecera). */
+.pestanas { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.pestanas .btn.activa { background: var(--azul-osc); color: #fff; }
+.pestanas .btn.activa:hover { background: #3c5a6c; }

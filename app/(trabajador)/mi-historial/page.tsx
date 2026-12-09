@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { api } from "@/components/api";
 import { claveADisplay, fechaLima, formatoDuracion, horaLima } from "@/lib/domain/time";
 
-interface Tramo { id: string; fechaOperativa: string; entrada: string; salida: string | null; segundos: number; estado: "abierto" | "cerrado"; regularizado: boolean; conTurno: boolean }
+interface Tramo { id: string; fechaOperativa: string; entrada: string; salida: string | null; segundos: number; estado: "abierto" | "cerrado"; regularizado: boolean }
 interface Respuesta { pagina: number; porPagina: number; total: number; pendientes: number; tramos: Tramo[] }
 
 export default function MiHistorial() {
@@ -44,7 +44,6 @@ export default function MiHistorial() {
                     <td>
                       {t.estado === "abierto" ? <span className="chip pend">Salida pendiente</span> : <span className="chip">Cerrado</span>}{" "}
                       {t.regularizado && <span className="chip azul">Regularizado</span>}{" "}
-                      {!t.conTurno && <span className="chip">Sin turno</span>}
                     </td>
                   </tr>
                 ))}

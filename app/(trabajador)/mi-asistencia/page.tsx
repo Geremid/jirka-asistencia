@@ -11,9 +11,8 @@ interface Estado {
   horaServidor: string;
   estado: "dentro" | "fuera";
   accionDisponible: Accion;
-  tramoAbierto: { id: string; desde: string; conTurno: boolean } | null;
+  tramoAbierto: { id: string; desde: string } | null;
   ultimaMarca: { accion: Accion; hora: string } | null;
-  turnosHoy: { id: string; inicio: string; fin: string; tolerancia: number }[];
 }
 interface Recibo { requestId: string; tramoId: string; accion: Accion; horaOficial: string }
 type Aviso = { tipo: "ok" | "err" | "warn" | "info"; texto: string } | null;

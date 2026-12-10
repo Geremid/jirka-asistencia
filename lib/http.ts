@@ -21,8 +21,14 @@ export function verificarOrigen(req: NextRequest) {
   return null;
 }
 
+/** IP real del cliente. En Cloudflare viene en cf-connecting-ip (no la puede falsear el navegador). */
 export function ipCliente(req: NextRequest): string {
-  return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "local";
+  return (
+    req.headers.get("cf-connecting-ip") ||
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    req.headers.get("x-real-ip") ||
+    "local"
+  );
 }
 
 export async function leerJson(req: NextRequest): Promise<unknown> {
@@ -44,9 +50,9 @@ export function errorRpc(error: { message?: string; details?: string | null } | 
     case "KEY_CONFLICT":
       return fail(409, code, "Este intento ya se usó para otra acción.");
     case "ALREADY_IN":
-      return fail(409, code, "Ya tienes una entrada abierta.");
-    case "NO_OPEN_PERIOD":
-      return fail(409, code, "No tienes una entrada abierta.");
+      return fail(409, code, "Ya registraste tu llegada hoy.");
+    case "OTHER_DEVICE":
+      return fail(401, code, "Tu cuenta se abrió en otro dispositivo. Ingresa otra vez.");
     case "OUTSIDE_RADIUS": {
       const distancia = Number(error?.details);
       return fail(422, code, "Fuera del radio permitido.", { distanciaM: Number.isFinite(distancia) ? distancia : null });
@@ -55,12 +61,6 @@ export function errorRpc(error: { message?: string; details?: string | null } | 
       return fail(503, code, "El local no tiene ubicación configurada. No se registró la marca.");
     case "NOT_FOUND":
       return fail(404, code, "No encontrado.");
-    case "ALREADY_CLOSED":
-      return fail(409, code, "Ese tramo ya fue cerrado.");
-    case "INVALID_CORRECTION":
-      return fail(400, code, "Hora efectiva o motivo inválidos.");
-    case "SHIFT_OVERLAP":
-      return fail(409, code, "El turno se superpone con otro del mismo trabajador.");
     default:
       // No registrar el cuerpo ni coordenadas: solo el código.
       console.error("rpc_error", code || "desconocido");

@@ -5,16 +5,14 @@ import { MSG } from "@/lib/domain/mensajes";
 import { mensajeAlAzar } from "@/lib/domain/motivacion";
 import { fechaLima, horaLima } from "@/lib/domain/time";
 
-type Accion = "entrada" | "salida";
 interface Estado {
   nombre: string;
   horaServidor: string;
-  estado: "dentro" | "fuera";
-  accionDisponible: Accion;
-  tramoAbierto: { id: string; desde: string } | null;
-  ultimaMarca: { accion: Accion; hora: string } | null;
+  llegadaHoy: string | null;
+  ultimaLlegada: string | null;
 }
-interface Recibo { requestId: string; tramoId: string; accion: Accion; horaOficial: string }
+interface Recibo { requestId: string; horaOficial: string }
+interface Intento { requestId: string }
 type Aviso = { tipo: "ok" | "err" | "warn" | "info"; texto: string } | null;
 
 const CLAVE_PENDIENTE = "jirka.intentoPendiente";
@@ -30,7 +28,7 @@ export default function MiAsistencia() {
   const [estado, setEstado] = useState<Estado | null>(null);
   const [aviso, setAviso] = useState<Aviso>(null);
   const [fase, setFase] = useState<"listo" | "ubicando" | "enviando" | "verificando">("listo");
-  const [reintento, setReintento] = useState<{ requestId: string; accion: Accion } | null>(null);
+  const [reintento, setReintento] = useState<Intento | null>(null);
   const desfase = useRef(0);
   const [ahora, setAhora] = useState<Date | null>(null);
   const [motivacion, setMotivacion] = useState<string | null>(null);
@@ -44,14 +42,14 @@ export default function MiAsistencia() {
 
   /** Consulta un intento incierto antes de permitir reenviarlo. */
   const verificar = useCallback(
-    async (p: { requestId: string; accion: Accion }) => {
+    async (p: Intento) => {
       setFase("verificando");
       setAviso({ tipo: "info", texto: MSG.verificando });
       try {
         const r = await api<Recibo>(`/api/mis-marcas/intentos/${p.requestId}`);
         sessionStorage.removeItem(CLAVE_PENDIENTE);
         setReintento(null);
-        setAviso({ tipo: "ok", texto: MSG.marcaOk(r.accion, r.horaOficial) });
+        setAviso({ tipo: "ok", texto: MSG.marcaOk(r.horaOficial) });
         await cargar();
       } catch (err) {
         if (err instanceof ErrorApi && err.status === 404) {
@@ -85,8 +83,8 @@ export default function MiAsistencia() {
   }, [cargar, verificar]);
 
   async function marcar() {
-    if (!estado) return;
-    const intento = reintento ?? { requestId: crypto.randomUUID(), accion: estado.accionDisponible };
+    if (!estado || (estado.llegadaHoy && !reintento)) return;
+    const intento = reintento ?? { requestId: crypto.randomUUID() };
     setAviso(null);
     setFase("ubicando");
     let pos: GeolocationPosition;
@@ -106,11 +104,11 @@ export default function MiAsistencia() {
       const r = await api<Recibo>("/api/marcas", {
         method: "POST",
         signal: ctrl.signal,
-        json: { requestId: intento.requestId, accion: intento.accion, latitud: pos.coords.latitude, longitud: pos.coords.longitude },
+        json: { requestId: intento.requestId, latitud: pos.coords.latitude, longitud: pos.coords.longitude },
       });
       sessionStorage.removeItem(CLAVE_PENDIENTE);
       setReintento(null);
-      setAviso({ tipo: "ok", texto: MSG.marcaOk(r.accion, r.horaOficial) });
+      setAviso({ tipo: "ok", texto: MSG.marcaOk(r.horaOficial) });
       await cargar();
       setFase("listo");
     } catch (err) {
@@ -121,7 +119,6 @@ export default function MiAsistencia() {
         setFase("listo");
         if (err.codigo === "OUTSIDE_RADIUS") setAviso({ tipo: "err", texto: MSG.fueraRadio(Number(err.datos.distanciaM ?? 0)) });
         else if (err.codigo === "ALREADY_IN") setAviso({ tipo: "warn", texto: MSG.yaDentro });
-        else if (err.codigo === "NO_OPEN_PERIOD") setAviso({ tipo: "warn", texto: MSG.sinEntrada });
         else if (err.status === 429) setAviso({ tipo: "warn", texto: MSG.demasiados });
         else setAviso({ tipo: "err", texto: err.message });
         await cargar().catch(() => undefined);
@@ -143,10 +140,10 @@ export default function MiAsistencia() {
     return <p className="etiqueta">{aviso ? <span className={`aviso ${aviso.tipo}`}>{aviso.texto}</span> : "Cargando tu jornada…"}</p>;
   }
 
-  const accion = reintento?.accion ?? estado.accionDisponible;
-  const ocupado = fase !== "listo";
+  const yaLlego = !!estado.llegadaHoy && !reintento;
+  const ocupado = fase !== "listo" || yaLlego;
   const textoBoton =
-    fase === "ubicando" ? "Obteniendo ubicación…" : fase === "enviando" ? "Registrando…" : fase === "verificando" ? "Verificando…" : reintento ? `Reintentar ${accion}` : `Marcar ${accion}`;
+    fase === "ubicando" ? "Obteniendo ubicación…" : fase === "enviando" ? "Registrando…" : fase === "verificando" ? "Verificando…" : yaLlego ? `Llegada registrada · ${horaLima(estado.llegadaHoy!)}` : reintento ? "Reintentar llegada" : "Marcar llegada";
 
   return (
     <div className="pila estrecho" style={{ margin: "0 auto" }}>
@@ -158,13 +155,13 @@ export default function MiAsistencia() {
             <div className="reloj" aria-label="Hora oficial">{ahora ? horaLima(ahora) : "--:--"}</div>
             <div className="etiqueta">{ahora ? fechaLima(ahora) : ""} · hora de Lima</div>
           </div>
-          <span className={`estado ${estado.estado}`}>{estado.estado === "dentro" ? "En jornada" : "Fuera de jornada"}</span>
+          <span className={`estado ${estado.llegadaHoy ? "dentro" : "fuera"}`}>{estado.llegadaHoy ? "Llegada marcada" : "Sin marcar hoy"}</span>
         </div>
       </section>
 
-      <button className={`btn accion ${accion}`} onClick={marcar} disabled={ocupado} aria-live="polite">
+      <button className={`btn accion ${yaLlego ? "salida" : "entrada"}`} onClick={marcar} disabled={ocupado} aria-live="polite">
         {textoBoton}
-        {!ocupado && <small>{accion === "entrada" ? "Registra tu llegada" : "Registra tu salida"}</small>}
+        {!ocupado && <small>Una vez al día, al llegar al local</small>}
       </button>
 
       {aviso && (
@@ -175,8 +172,8 @@ export default function MiAsistencia() {
 
       <section className="tarjeta pila" style={{ gap: "0.6rem" }}>
         <div>
-          <div className="etiqueta">Última marca</div>
-          <b>{estado.ultimaMarca ? `${estado.ultimaMarca.accion === "entrada" ? "Entrada" : "Salida"} · ${fechaLima(estado.ultimaMarca.hora)} ${horaLima(estado.ultimaMarca.hora)}` : "Aún no tienes marcas"}</b>
+          <div className="etiqueta">Última llegada</div>
+          <b>{estado.ultimaLlegada ? `${fechaLima(estado.ultimaLlegada)} ${horaLima(estado.ultimaLlegada)}` : "Aún no tienes marcas"}</b>
         </div>
       </section>
       {motivacion && (
@@ -190,7 +187,7 @@ export default function MiAsistencia() {
         </div>
       )}
       <p className="etiqueta" style={{ textAlign: "center" }}>
-        La ubicación se pide solo al marcar. Debes estar a 100 m o menos del local.
+        La ubicación se pide solo al marcar. Debes estar a 55 m o menos del local.
       </p>
     </div>
   );

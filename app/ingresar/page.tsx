@@ -7,7 +7,9 @@ export default function Ingresar() {
   const [contrasena, setContrasena] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
-  const vencida = typeof window !== "undefined" && new URLSearchParams(window.location.search).has("vencida");
+  const params = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
+  const vencida = !!params?.has("vencida");
+  const otro = !!params?.has("otro");
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
@@ -28,7 +30,9 @@ export default function Ingresar() {
         <img className="login-logo" src="/logo-jirka.png" alt="Jirka Restaurant Nikkei" />
         <h1 style={{ textAlign: "center", fontSize: "1.3rem", letterSpacing: "0.18em", textTransform: "uppercase" }}>Asistencia</h1>
         <p className="etiqueta" style={{ textAlign: "center", marginTop: 0 }}>Ingresa con el usuario que te asignó Jirka.</p>
-        {vencida && !error && <p className="aviso info">Tu sesión venció. Ingresa otra vez.</p>}
+        {otro && !error && <p className="aviso warn">Tu cuenta se abrió en otro dispositivo y aquí se cerró la sesión. Si no fuiste tú, avisa al administrador.</p>}
+        {vencida && !otro && !error && <p className="aviso info">Tu sesión venció. Ingresa otra vez.</p>}
+        <p className="etiqueta" style={{ textAlign: "center", margin: 0, fontSize: "0.8rem" }}>Tu cuenta solo puede estar abierta en un celular a la vez.</p>
         <form className="form" onSubmit={enviar}>
           <label>
             Usuario

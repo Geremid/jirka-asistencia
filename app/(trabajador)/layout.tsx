@@ -7,6 +7,7 @@ export const dynamic = "force-dynamic";
 export default async function LayoutTrabajador({ children }: { children: React.ReactNode }) {
   const actor = await obtenerActor();
   if (!actor || !actor.active) redirect("/ingresar");
+  if (!actor.dispositivoVigente) redirect("/ingresar?otro=1");
   if (actor.role === "admin") redirect("/admin");
   return (
     <>

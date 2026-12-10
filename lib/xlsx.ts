@@ -6,13 +6,10 @@ import { aParedLima, claveADisplay, fechaHoraLima } from "@/lib/domain/time";
 const ROJO = "FFC11F31";
 const FMT_FECHA = "dd/mm/yyyy";
 const FMT_FECHA_HORA = "dd/mm/yyyy hh:mm";
-const FMT_DURACION = "[h]:mm";
 
 /** Excel no tiene zonas: se escribe la hora de pared de Lima. */
 const celdaFecha = (iso: string | null) => (iso ? aParedLima(iso) : null);
 const celdaDia = (clave: string) => new Date(`${clave}T00:00:00Z`);
-/** Duración como fracción de día, truncada a minutos completos. */
-const celdaDuracion = (seg: number) => Math.floor(seg / 60) / 1440;
 
 function hoja(libro: ExcelJS.Workbook, nombre: string, columnas: { header: string; key: string; width: number; fmt?: string }[]) {
   const ws = libro.addWorksheet(nombre, { views: [{ state: "frozen", ySplit: 1 }] });
@@ -25,7 +22,7 @@ function hoja(libro: ExcelJS.Workbook, nombre: string, columnas: { header: strin
 }
 
 /**
- * Libro con tres hojas (Resumen, Registros, Marcas) y los filtros usados.
+ * Libro con las hojas Llegadas, Resumen, Cambios de dispositivo y Filtros.
  * Nombres, usuarios y motivos se escriben como texto (tipo string de ExcelJS),
  * así un valor que empieza con "=" nunca se evalúa.
  */
@@ -42,54 +39,50 @@ export async function libroAsistencia(r: Reporte, trabajador?: string): Promise<
   libro.creator = "Jirka Asistencia";
   libro.created = new Date();
 
+  const lle = hoja(libro, "Llegadas", [
+    { header: "Fecha", key: "fecha", width: 12, fmt: FMT_FECHA },
+    { header: "Trabajador", key: "nombre", width: 28 },
+    { header: "Usuario", key: "usuario", width: 16 },
+    { header: "Hora de llegada", key: "hora", width: 17, fmt: FMT_FECHA_HORA },
+    { header: "Distancia al local (m)", key: "dist", width: 20, fmt: "0.0" },
+    { header: "Dispositivo", key: "disp", width: 30 },
+    { header: "IP", key: "ip", width: 20 },
+    { header: "Alerta", key: "alerta", width: 22 },
+    { header: "Motivo de la alerta", key: "motivo", width: 50 },
+  ]);
+  for (const l of r.llegadas) {
+    lle.addRow({ fecha: celdaDia(l.fecha), nombre: l.nombre, usuario: l.usuario, hora: celdaFecha(l.hora), dist: l.distanciaM, disp: l.dispositivo, ip: l.ip, alerta: l.sospechosa ? "Posible suplantación" : "", motivo: l.motivo });
+  }
+
   const res = hoja(libro, "Resumen", [
     { header: "Trabajador", key: "nombre", width: 28 },
     { header: "Usuario", key: "usuario", width: 16 },
-    { header: "Días trabajados", key: "dias", width: 15 },
-    { header: "Registros", key: "tramos", width: 11 },
-    { header: "Salidas pendientes", key: "pend", width: 18 },
-    { header: "Horas trabajadas", key: "horas", width: 16, fmt: FMT_DURACION },
+    { header: "Días con llegada", key: "dias", width: 16 },
+    { header: "Llegadas sospechosas", key: "sosp", width: 20 },
+    { header: "Cambios de dispositivo", key: "camb", width: 22 },
   ]);
   for (const x of r.resumen) {
-    res.addRow({ nombre: x.nombre, usuario: x.usuario, dias: x.dias, tramos: x.tramos, pend: x.tramosPendientes, horas: celdaDuracion(x.segundosCerrados) });
+    res.addRow({ nombre: x.nombre, usuario: x.usuario, dias: x.dias, sosp: x.sospechosas, camb: x.cambios });
   }
 
-  const reg = hoja(libro, "Registros", [
-    { header: "Fecha", key: "fecha", width: 12, fmt: FMT_FECHA },
+  const cam = hoja(libro, "Cambios de dispositivo", [
+    { header: "Fecha y hora", key: "hora", width: 17, fmt: FMT_FECHA_HORA },
     { header: "Trabajador", key: "nombre", width: 28 },
     { header: "Usuario", key: "usuario", width: 16 },
-    { header: "Entrada", key: "entrada", width: 17, fmt: FMT_FECHA_HORA },
-    { header: "Salida", key: "salida", width: 17, fmt: FMT_FECHA_HORA },
-    { header: "Duración", key: "dur", width: 11, fmt: FMT_DURACION },
-    { header: "Estado", key: "estado", width: 18 },
-    { header: "Cerrado por admin", key: "autor", width: 24 },
-    { header: "Motivo", key: "motivo", width: 36 },
-    { header: "Cierre registrado", key: "regEn", width: 18, fmt: FMT_FECHA_HORA },
+    { header: "Nuevo dispositivo", key: "disp", width: 30 },
+    { header: "IP", key: "ip", width: 20 },
   ]);
-  for (const t of r.tramos) {
-    reg.addRow({ fecha: celdaDia(t.fecha), nombre: t.nombre, usuario: t.usuario, entrada: celdaFecha(t.entrada), salida: celdaFecha(t.salida), dur: t.salida ? celdaDuracion(t.segundos) : null, estado: t.estado === "abierto" ? "Salida pendiente" : "Cerrado", autor: t.regularizacion?.autor ?? "", motivo: t.regularizacion?.motivo ?? "", regEn: celdaFecha(t.regularizacion?.registradaEn ?? null) });
+  for (const c of r.cambios) {
+    cam.addRow({ hora: celdaFecha(c.hora), nombre: c.nombre, usuario: c.usuario, disp: c.dispositivo, ip: c.ip });
   }
 
-  const mar = hoja(libro, "Marcas", [
-    { header: "Fecha", key: "fecha", width: 12, fmt: FMT_FECHA },
-    { header: "Trabajador", key: "nombre", width: 28 },
-    { header: "Usuario", key: "usuario", width: 16 },
-    { header: "Tipo", key: "tipo", width: 10 },
-    { header: "Hora oficial", key: "hora", width: 17, fmt: FMT_FECHA_HORA },
-    { header: "Distancia al local (m)", key: "dist", width: 20, fmt: "0.0" },
-  ]);
-  for (const m of r.marcas) {
-    mar.addRow({ fecha: celdaDia(m.fecha), nombre: m.nombre, usuario: m.usuario, tipo: m.tipo === "entrada" ? "Entrada" : "Salida", hora: celdaFecha(m.hora), dist: m.distanciaM });
-  }
-
-  const estado = { todos: "Todos", abierto: "Salida pendiente", cerrado: "Cerrado" }[r.filtros.estado];
   const info = libro.addWorksheet("Filtros");
   info.addRows([
     ["Generado (hora de Lima)", fechaHoraLima(r.generadoEn)],
     ["Desde", claveADisplay(r.filtros.desde)],
     ["Hasta", claveADisplay(r.filtros.hasta)],
     ["Trabajador", trabajador ?? "Todos"],
-    ["Estado", estado],
+    ["Llegadas", r.filtros.alerta === "todas" ? "Todas" : "Solo sospechosas"],
   ]);
   info.getColumn(1).width = 26;
   info.getColumn(2).width = 40;

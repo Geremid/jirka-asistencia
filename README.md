@@ -1,6 +1,6 @@
 # Jirka Asistencia
 
-Marcación de entrada y salida por geolocalización para **Jirka Restaurant Nikkei · Huaraz**.
+Marcación de llegada por geolocalización (radio de 55 m, una cuenta por celular) para **Jirka Restaurant Nikkei · Huaraz**.
 Next.js (App Router) + TypeScript + Supabase. Documentos maestros: [`PRD.md`](PRD.md), [`ASISTENCIA_LOGIC.md`](ASISTENCIA_LOGIC.md) y [`supabase/001_asistencia.sql`](supabase/001_asistencia.sql).
 
 ## Puesta en marcha (ensayo)
@@ -9,12 +9,14 @@ Next.js (App Router) + TypeScript + Supabase. Documentos maestros: [`PRD.md`](PR
 2. En el editor SQL ejecuta, una sola vez y en orden:
    - `supabase/001_asistencia.sql` (archivo maestro, no se modifica)
    - `supabase/002_turnos.sql` (alta de turnos serializada y sin solapamientos)
+   - `supabase/003_ubicacion_jirka.sql` (centro del radio)
+   - `supabase/004_llegadas_dispositivo.sql` (solo llegada, 55 m, IP y una sesión por celular)
 3. Copia `.env.example` a `.env.local` y completa los valores. `SUPABASE_SERVICE_ROLE_KEY` solo vive en el servidor.
 4. Instala y crea el primer administrador (proceso controlado del servidor):
    ```bash
    npm ci
    npm run crear-admin -- admin.jirka "Administración Jirka"
-   npm run configurar-local -- <latitud> <longitud>   # centro del radio de 100 m
+   npm run configurar-local -- <latitud> <longitud>   # centro del radio de 55 m
    npm run sembrar-ensayo                             # opcional: datos ficticios
    npm run dev
    ```

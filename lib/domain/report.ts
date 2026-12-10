@@ -1,11 +1,12 @@
 /**
  * Cálculos de asistencia compartidos por el panel (/api/admin/reporte) y el
- * Excel (/api/admin/exportar). Son funciones puras: reciben filas de la base
- * y devuelven exactamente las mismas filas a ambos destinos.
+ * Excel (/api/admin/exportar). Son funciones puras.
  *
- * Sin turnos: cada registro es una entrada con su salida. La fecha de un
- * registro es el día (en Lima) en que se marcó la entrada.
+ * Solo se marca la llegada: una por trabajador y día (en Lima). Cada llegada
+ * guarda IP y dispositivo; si ocurrió hasta 10 min después de que la cuenta
+ * se abriera en otro dispositivo, la base la marca como sospechosa.
  */
+import { describirDispositivo } from "../dispositivo";
 import { fechaClaveLima } from "./time";
 
 export type Rol = "employee" | "admin";
@@ -17,191 +18,143 @@ export interface StaffRow {
   role: Rol;
   active: boolean;
 }
-export interface PeriodRow {
-  id: string;
-  staff_id: string;
-  entered_at: string;
-  exited_at: string | null;
-  close_source: "mark" | "admin" | null;
-  closed_by: string | null;
-  close_reason: string | null;
-  close_recorded_at: string | null;
-}
 export interface ReceiptRow {
   staff_id: string;
   request_id: string;
-  period_id: string;
-  kind: "in" | "out";
   marked_at: string;
   distance_m: number;
+  ip: string | null;
+  user_agent: string | null;
+  flagged: boolean;
+  flag_reason: string | null;
 }
-
-export type EstadoTramo = "abierto" | "cerrado";
+export interface DeviceChangeRow {
+  id: string;
+  staff_id: string;
+  changed_at: string;
+  from_device: string | null;
+  ip: string | null;
+  user_agent: string | null;
+}
 
 export interface Filtros {
-  desde: string; // YYYY-MM-DD inclusivo (día de la entrada, en Lima)
+  desde: string; // YYYY-MM-DD inclusivo (día en Lima)
   hasta: string; // YYYY-MM-DD inclusivo
   staffId?: string;
-  estado: "todos" | EstadoTramo;
+  alerta: "todas" | "sospechosas";
 }
 
-export interface TramoCalc {
+export interface LlegadaCalc {
   id: string;
   staffId: string;
   nombre: string;
   usuario: string;
   fecha: string;
-  entrada: string;
-  salida: string | null;
-  segundos: number; // 0 si está abierto
-  estado: EstadoTramo;
-  distanciaEntrada: number | null;
-  distanciaSalida: number | null;
-  regularizacion: null | {
-    autor: string;
-    motivo: string;
-    registradaEn: string;
-  };
+  hora: string;
+  distanciaM: number;
+  ip: string;
+  dispositivo: string;
+  sospechosa: boolean;
+  motivo: string;
 }
-export interface MarcaCalc {
-  intentoId: string;
-  tramoId: string;
+export interface CambioCalc {
+  id: string;
   staffId: string;
   nombre: string;
   usuario: string;
-  tipo: "entrada" | "salida";
-  hora: string;
-  distanciaM: number;
   fecha: string;
+  hora: string;
+  ip: string;
+  dispositivo: string;
 }
 export interface ResumenCalc {
   staffId: string;
   nombre: string;
   usuario: string;
   dias: number;
-  tramos: number;
-  tramosPendientes: number;
-  segundosCerrados: number;
+  sospechosas: number;
+  cambios: number;
 }
 export interface Reporte {
   generadoEn: string;
   filtros: Filtros;
-  tramos: TramoCalc[];
-  marcas: MarcaCalc[];
+  llegadas: LlegadaCalc[];
+  cambios: CambioCalc[];
   resumen: ResumenCalc[];
-  totales: {
-    trabajadores: number;
-    tramos: number;
-    tramosPendientes: number;
-    segundosCerrados: number;
-  };
-}
-
-export function segundosEntre(a: string, b: string): number {
-  return Math.max(0, Math.floor((new Date(b).getTime() - new Date(a).getTime()) / 1000));
-}
-
-/**
- * Aplica una instantánea: lo que ocurrió después de `corte` no existe todavía.
- * Así el panel y el Excel (que pagina) ven el mismo conjunto aunque haya marcas nuevas.
- */
-function aplicarCorte(periods: PeriodRow[], receipts: ReceiptRow[], corte: Date) {
-  const t = corte.getTime();
-  const ps = periods
-    .filter((p) => new Date(p.entered_at).getTime() <= t)
-    .map((p) =>
-      // Una regularización cuenta desde que se registró, no desde la hora atribuida.
-      p.exited_at && new Date(p.close_recorded_at ?? p.exited_at).getTime() > t
-        ? { ...p, exited_at: null, close_source: null, closed_by: null, close_reason: null, close_recorded_at: null }
-        : p,
-    );
-  const ids = new Set(ps.map((p) => p.id));
-  const rs = receipts.filter((r) => ids.has(r.period_id) && new Date(r.marked_at).getTime() <= t);
-  return { ps, rs };
+  totales: { trabajadores: number; llegadas: number; sospechosas: number; cambios: number };
 }
 
 export function construirReporte(
-  datos: { staff: StaffRow[]; periods: PeriodRow[]; receipts: ReceiptRow[] },
+  datos: { staff: StaffRow[]; receipts: ReceiptRow[]; cambios: DeviceChangeRow[] },
   filtros: Filtros,
   corte: Date,
 ): Reporte {
+  const t = corte.getTime();
   const staffPorId = new Map(datos.staff.map((s) => [s.id, s]));
-  const { ps, rs } = aplicarCorte(datos.periods, datos.receipts, corte);
   const nombre = (id: string) => staffPorId.get(id)?.display_name ?? "(desconocido)";
   const usuario = (id: string) => staffPorId.get(id)?.username ?? "";
-
-  const distancia = new Map<string, number>();
-  for (const r of rs) distancia.set(`${r.period_id}:${r.kind}`, r.distance_m);
-
   const enRango = (f: string) => f >= filtros.desde && f <= filtros.hasta;
   const porStaff = (id: string) => !filtros.staffId || filtros.staffId === id;
-  const porEstado = (e: EstadoTramo) => filtros.estado === "todos" || filtros.estado === e;
 
-  const tramos: TramoCalc[] = ps
-    .map((p): TramoCalc => ({
-      id: p.id,
-      staffId: p.staff_id,
-      nombre: nombre(p.staff_id),
-      usuario: usuario(p.staff_id),
-      fecha: fechaClaveLima(p.entered_at),
-      entrada: p.entered_at,
-      salida: p.exited_at,
-      segundos: p.exited_at ? segundosEntre(p.entered_at, p.exited_at) : 0,
-      estado: p.exited_at ? "cerrado" : "abierto",
-      distanciaEntrada: distancia.get(`${p.id}:in`) ?? null,
-      distanciaSalida: distancia.get(`${p.id}:out`) ?? null,
-      regularizacion:
-        p.close_source === "admin"
-          ? { autor: nombre(p.closed_by ?? ""), motivo: p.close_reason ?? "", registradaEn: p.close_recorded_at ?? "" }
-          : null,
-    }))
-    .filter((t) => enRango(t.fecha) && porStaff(t.staffId) && porEstado(t.estado))
-    .sort((a, b) => a.entrada.localeCompare(b.entrada) || a.nombre.localeCompare(b.nombre));
-  const tramoPorId = new Map(tramos.map((t) => [t.id, t]));
-
-  const marcas: MarcaCalc[] = rs
-    .filter((r) => tramoPorId.has(r.period_id))
+  const llegadas: LlegadaCalc[] = datos.receipts
+    .filter((r) => new Date(r.marked_at).getTime() <= t)
     .map((r) => ({
-      intentoId: r.request_id,
-      tramoId: r.period_id,
+      id: r.request_id,
       staffId: r.staff_id,
       nombre: nombre(r.staff_id),
       usuario: usuario(r.staff_id),
-      tipo: (r.kind === "in" ? "entrada" : "salida") as MarcaCalc["tipo"],
+      fecha: fechaClaveLima(r.marked_at),
       hora: r.marked_at,
       distanciaM: r.distance_m,
-      fecha: tramoPorId.get(r.period_id)!.fecha,
+      ip: r.ip ?? "",
+      dispositivo: describirDispositivo(r.user_agent),
+      sospechosa: r.flagged,
+      motivo: r.flag_reason ?? "",
     }))
+    .filter((l) => enRango(l.fecha) && porStaff(l.staffId) && (filtros.alerta === "todas" || l.sospechosa))
+    .sort((a, b) => a.hora.localeCompare(b.hora) || a.nombre.localeCompare(b.nombre));
+
+  // Un cambio es abrir la cuenta en un dispositivo distinto al anterior (el primero no cuenta).
+  const cambios: CambioCalc[] = datos.cambios
+    .filter((c) => c.from_device && new Date(c.changed_at).getTime() <= t)
+    .map((c) => ({
+      id: c.id,
+      staffId: c.staff_id,
+      nombre: nombre(c.staff_id),
+      usuario: usuario(c.staff_id),
+      fecha: fechaClaveLima(c.changed_at),
+      hora: c.changed_at,
+      ip: c.ip ?? "",
+      dispositivo: describirDispositivo(c.user_agent),
+    }))
+    .filter((c) => enRango(c.fecha) && porStaff(c.staffId))
     .sort((a, b) => a.hora.localeCompare(b.hora));
 
-  // --- Resumen por trabajador
-  const resumenMap = new Map<string, ResumenCalc & { _dias: Set<string> }>();
-  for (const t of tramos) {
-    let r = resumenMap.get(t.staffId);
-    if (!r) {
-      r = { staffId: t.staffId, nombre: t.nombre, usuario: t.usuario, dias: 0, tramos: 0, tramosPendientes: 0, segundosCerrados: 0, _dias: new Set() };
-      resumenMap.set(t.staffId, r);
-    }
-    r._dias.add(t.fecha);
-    r.tramos++;
-    if (t.estado === "abierto") r.tramosPendientes++;
-    r.segundosCerrados += t.segundos;
+  const resumenMap = new Map<string, ResumenCalc>();
+  const fila = (id: string) => {
+    let r = resumenMap.get(id);
+    if (!r) resumenMap.set(id, (r = { staffId: id, nombre: nombre(id), usuario: usuario(id), dias: 0, sospechosas: 0, cambios: 0 }));
+    return r;
+  };
+  for (const l of llegadas) {
+    const r = fila(l.staffId);
+    r.dias++;
+    if (l.sospechosa) r.sospechosas++;
   }
-  const resumen: ResumenCalc[] = [...resumenMap.values()]
-    .map(({ _dias, ...r }) => ({ ...r, dias: _dias.size }))
-    .sort((a, b) => a.nombre.localeCompare(b.nombre));
+  for (const c of cambios) fila(c.staffId).cambios++;
+  const resumen = [...resumenMap.values()].sort((a, b) => a.nombre.localeCompare(b.nombre));
 
   return {
     generadoEn: corte.toISOString(),
     filtros,
-    tramos,
-    marcas,
+    llegadas,
+    cambios,
     resumen,
     totales: {
       trabajadores: resumen.length,
-      tramos: tramos.length,
-      tramosPendientes: resumen.reduce((a, r) => a + r.tramosPendientes, 0),
-      segundosCerrados: resumen.reduce((a, r) => a + r.segundosCerrados, 0),
+      llegadas: llegadas.length,
+      sospechosas: llegadas.filter((l) => l.sospechosa).length,
+      cambios: cambios.length,
     },
   };
 }

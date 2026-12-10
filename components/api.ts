@@ -18,7 +18,8 @@ export async function api<T>(url: string, init: RequestInit & { json?: unknown }
   });
   const data = await res.json().catch(() => ({}));
   if (res.status === 401 && !url.startsWith("/api/sesion")) {
-    window.location.href = "/ingresar?vencida=1";
+    const otro = data.codigo === "OTRO_DISPOSITIVO" || data.codigo === "OTHER_DEVICE";
+    window.location.href = otro ? "/ingresar?otro=1" : "/ingresar?vencida=1";
   }
   if (!res.ok) throw new ErrorApi(res.status, data.codigo ?? "ERROR", data.mensaje ?? "Ocurrió un error.", data);
   return data as T;

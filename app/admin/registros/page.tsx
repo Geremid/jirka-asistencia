@@ -1,16 +1,19 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/components/api";
-import { Kpis, TablaRegistros, TablaResumen, type RespuestaReporte } from "@/components/reporte";
+import { Kpis, TablaCambios, TablaLlegadas, TablaResumen, type RespuestaReporte } from "@/components/reporte";
 import { fechaClaveLima, fechaHoraLima, sumarDias } from "@/lib/domain/time";
+
+type Vista = "resumen" | "llegadas" | "cambios";
+const NOMBRES: Record<Vista, string> = { resumen: "Días por trabajador", llegadas: "Llegadas", cambios: "Cambios de dispositivo" };
 
 export default function Registros() {
   const hoy = fechaClaveLima(new Date());
-  const [f, setF] = useState({ desde: sumarDias(hoy, -6), hasta: hoy, trabajador: "", estado: "todos" });
+  const [f, setF] = useState({ desde: sumarDias(hoy, -6), hasta: hoy, trabajador: "", alerta: "todas" });
   const [aplicados, setAplicados] = useState(f);
   const [datos, setDatos] = useState<RespuestaReporte | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [vista, setVista] = useState<"resumen" | "registros">("resumen");
+  const [vista, setVista] = useState<Vista>("resumen");
 
   const qs = new URLSearchParams(Object.entries(aplicados).filter(([, v]) => v) as [string, string][]).toString();
   const cargar = useCallback(() => {
@@ -39,9 +42,9 @@ export default function Registros() {
             </select>
           </label>
           <label>
-            Estado
-            <select value={f.estado} onChange={set("estado")}>
-              <option value="todos">Todos</option><option value="abierto">Salida pendiente</option><option value="cerrado">Cerrado</option>
+            Llegadas
+            <select value={f.alerta} onChange={set("alerta")}>
+              <option value="todas">Todas</option><option value="sospechosas">Solo sospechosas</option>
             </select>
           </label>
           <button className="btn oscuro">Ver</button>
@@ -52,16 +55,17 @@ export default function Registros() {
       {datos && (
         <>
           <Kpis r={datos.reporte} />
-          <div className="etiqueta">Datos al {fechaHoraLima(datos.reporte.generadoEn)} · {datos.reporte.marcas.length} marcas</div>
+          <div className="etiqueta">Datos al {fechaHoraLima(datos.reporte.generadoEn)}</div>
           <div className="pestanas" role="tablist">
-            {(["resumen", "registros"] as const).map((v) => (
+            {(Object.keys(NOMBRES) as Vista[]).map((v) => (
               <button key={v} role="tab" aria-selected={vista === v} className={vista === v ? "btn chico activa" : "btn sec chico"} onClick={() => setVista(v)}>
-                {v === "resumen" ? "Horas por trabajador" : "Entradas y salidas"}
+                {NOMBRES[v]}
               </button>
             ))}
           </div>
           {vista === "resumen" && <TablaResumen r={datos.reporte} />}
-          {vista === "registros" && <TablaRegistros r={datos.reporte} onCambio={cargar} />}
+          {vista === "llegadas" && <TablaLlegadas r={datos.reporte} />}
+          {vista === "cambios" && <TablaCambios r={datos.reporte} />}
         </>
       )}
     </div>
